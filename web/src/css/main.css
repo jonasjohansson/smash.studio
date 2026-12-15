@@ -315,7 +315,7 @@ body::after {
    2026-12-06 is off: Jonas preferred this), its words running on so a long
    name takes two lines rather than one a word. */
 .pillar-text { position: absolute; z-index: 1; inset: auto 0 0; padding: clamp(14px, 1.3vw, 24px); }
-.pillar-name { display: block; max-width: 9em; font: 400 clamp(32px, 3.4vw, 60px) / 0.92 var(--display); text-transform: uppercase; color: var(--over); }
+.pillar-name { display: block; max-width: 9em; font: 400 clamp(28px, 2.9vw, 52px) / 0.92 var(--display); text-transform: uppercase; color: var(--over); }
 .pillar-name span { display: inline; }
 /* The whole picture, no shade under the name (landing.njk, is-cut), the
    name in the light accent over it (Jonas, 2026-12-06). */
