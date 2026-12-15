@@ -2,6 +2,7 @@
 title: "Path of the Sun"
 date: 2025-07-19
 smash: true
+unlisted: true
 category: immersive-architecture
 caption: "Projection mapping · The East Cut, San Francisco"
 tags: []
