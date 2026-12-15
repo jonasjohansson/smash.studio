@@ -662,6 +662,8 @@ html::-webkit-scrollbar { display: none; }
 
 /* The introduction below the photograph shares the left edge of the story. */
 .lead { grid-column: 3 / span 8; font: 400 clamp(27px, 3.6vw, 48px) / 1.12 var(--serif); } /* capped on large screens */
+.offering .lead { grid-column: 1 / -1; max-width: 30em; font: 400 clamp(20px, 2vw, 32px) / 1.18 var(--serif); } /* under the name, set as the landing's introduction (.about-text) */
+@media (min-width: 721px) { .offering .lead { max-width: min(calc((100% - 4 * var(--gutter)) * 3 / 5 + 2 * var(--gutter)), 30em); } }
 .project .lead { grid-column: 1 / span 9; max-width: 54ch; font-size: clamp(27px, 2.6vw, 46px); line-height: 1.14; text-wrap: pretty; }
 /* A small line in capitals over a text, as on gentilhomme.com. */
 .label { margin: 0 0 clamp(14px, 1.7vw, 26px); font: 400 clamp(11px, 1.04vw, 15px) / 1 var(--font); text-transform: uppercase; }

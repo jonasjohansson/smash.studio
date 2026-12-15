@@ -21,8 +21,11 @@ eleventyComputed:
 </div>
 
 <header class="grid category-head" data-order="{% for o in categories %}{{ o.slug }}{% if not loop.last %} {% endif %}{% endfor %}">
-  {# Only the name over the projects; the introduction stays in categories/ for the page's description and share text (Jonas, 2026-12-15). #}
+  {# The introduction under the name, as the landing's under its mark (Jonas, 2026-12-16; beside it until 2026-12-15). #}
   <h1 class="category-title">{% for w in c.words %}<span>{{ w }}</span>{% if not loop.last %} {% endif %}{% endfor %}</h1>
+  <div class="lead">
+    <div class="lead-text">{{ c.intro | md | safe }}</div>
+  </div>
 </header>
 
 <section class="row category-projects" aria-label="Projects">
