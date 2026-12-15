@@ -78,13 +78,16 @@ export async function readProjects(root) {
       return {
         slug,
         title: data.title,
-        caption: data.caption ?? null, // who it was for, or where: the small line over the introduction
+        caption: data.caption ?? null,
+        place: data.caption?.split(' · ').at(-1),
+        city: data.city,
         // Which of the studio's offerings (categories/): one, or a list, as a
         // project may sit in several (Jonas, 2026-12-06); `category` is the first,
         // whose round its feed follows.
         categories: [data.category ?? []].flat().filter(Boolean),
         category: [data.category ?? []].flat().filter(Boolean)[0] ?? null,
-        smash: Boolean(data.smash), // made by the studio: its page reads words first, then pictures (compose.js)
+        smash: Boolean(data.smash),
+        opening: data.opening ? blocks.find((b) => b.src && path.basename(b.src) === path.basename(data.opening)) : null,
         // At its own address, for meetings, but listed nowhere (offerings, the
         // index, the strip, the landing) and not indexed: work not to be
         // public yet (Jonas, 2026-12-06).

@@ -2,6 +2,7 @@
 title: Dome Conductor
 date: 2025-09-07
 smash: true
+thumb: /projects/dome-conductor/young-conductor.jpg
 category: museums-and-exhibitions
 caption: "Interactive installation · Wisdome, Tekniska museet, Stockholm"
 tags:

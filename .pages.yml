@@ -91,10 +91,20 @@ content:
         description: Its place among the featured projects on the landing (1 first). Empty for none.
         options:
           min: 1
+      - name: city
+        label: City
+        type: string
+        description: Short place name for the index when the caption does not end with a city.
       - name: thumb
         label: Card picture
         type: image
         description: One of its pictures below, for its card. Empty for the first.
+        options:
+          media: projects
+      - name: opening
+        label: Opening gallery row
+        type: file
+        description: Choose one picture or film to show its entire row after the introduction. Empty for the first row.
         options:
           media: projects
       - name: focus
@@ -240,6 +250,10 @@ content:
         label: Caption
         type: string
         description: The small line over its introduction.
+      - name: firstProject
+        label: First project
+        type: string
+        description: Project folder name to put first. Empty for newest first.
       - name: picture
         label: Picture
         type: image

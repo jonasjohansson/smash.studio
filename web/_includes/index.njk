@@ -1,18 +1,14 @@
-{# The index: every project at once, by offering, each a card with its name
-   over the foot of its picture, where and when small over it (back on
-   2026-12-08) (its film plays while pointed at, main.js).
-   Opened by the SMASH logo in the bottom right corner (below) or the I key;
-   closed by its × or Esc. On a project's page a card goes there as a picture
-   in the feed (main.js). Over the cards, held at the top: the search, the
-   years and the ×. #}
+{# Shared project index. A link opens a project at its own address. #}
 {% macro indexCard(p, offering) %}
       <a class="tile index-card" href="/{{ p.slug }}/" data-slug="{{ p.slug }}" data-year="{{ p.year }}" data-offering="{{ offering }}" data-search="{{ p.search }}">
         <span class="tile-media">{{ p.card | safe }}{% if p.preview %}<video class="tile-video" src="{{ p.preview }}" muted loop playsinline preload="none" aria-hidden="true"></video>{% endif %}
-          <span class="tile-text"><span class="label">{% if p.place %}{{ p.place }}, {% endif %}{{ p.year }}</span><span class="tile-title">{{ p.title }}</span></span>
+          <span class="tile-text"><span class="label">{% if p.city %}<span class="index-place">{{ p.city }}</span>{% endif %}<span>{{ p.year }}</span></span><span class="tile-title">{{ p.title }}</span></span>
         </span>
       </a>
 {% endmacro %}
-{% if indexLogo !== false %}<button class="index-logo" type="button" data-index-open aria-label="Index of every project">{% include "logo.svg" %}</button>{% endif %}
+{% if indexLogo !== false %}
+<button class="index-logo" type="button" data-index-open aria-label="Open project index" aria-controls="index" aria-haspopup="dialog">{% include "logo.svg" %}</button>
+{% endif %}
 <dialog class="index-sheet" id="index" aria-label="All projects" tabindex="-1">
   {# Finding a project: words alone (its name, a client, a place, a year, a
      name from its credits; no dropdowns: Jonas, 2026-12-06), held at the top
@@ -21,8 +17,12 @@
   <div class="index-filter">
     {# The way home, to the studio settled under the logo (no dive again). #}
     <a class="index-home" href="/#studio" aria-label="Home">{% include "logo.svg" %}</a>
-    <input class="index-search" type="search" placeholder="Search by name, client, place or year" aria-label="Search the work" autocomplete="off" spellcheck="false">
+    <input class="index-search" type="search" placeholder="Search projects" aria-label="Search by name, client, place or year" autocomplete="off" spellcheck="false">
     <button class="index-close" type="button" data-index-close aria-label="Close">×</button>
+  </div>
+  <div class="index-results" hidden>
+    <span role="status"></span>
+    <button type="button">Clear search</button>
   </div>
   <div class="index-cards">
     {# Once each, under the first of its offerings (eleventy.config.js, home). #}

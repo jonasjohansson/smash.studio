@@ -10,8 +10,7 @@
 // through the gap between the M and the A, until its edges pass the edges of
 // the screen and the pictures fill it, the cut running on all the while (with
 // `land`, it slows instead and stops on one picture); the pictures, further
-// back, grow a little less than the mark does. Reduced motion dissolves the
-// mark instead.
+// back, grow a little less than the mark does. Reduced motion skips the dive.
 // Landed, scrolling on reads the studio (landing.njk): the picture scrolls
 // away above it. Past the footer the landing starts over: the footer scrolls
 // up off the mark at rest, the film playing in it, and scrolling on dives
@@ -269,7 +268,8 @@ const remember = (open) => { try { open ? sessionStorage.setItem('smash-pane', '
 
 const stage = document.querySelector('[data-stage]');
 const framesEl = document.getElementById('frames');
-const typing = (e) => e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const typing = (e) => e.target.closest?.('input, select, textarea, [contenteditable], dialog');
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const ease = (t) => 0.5 - Math.cos(Math.PI * t) / 2; // the aperture's: even, soft at both ends
@@ -307,7 +307,12 @@ if (stage && framesEl) {
   };
   colourState = { params, save };
 
-  const slow = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let slow = reducedMotion.matches;
+  reducedMotion.addEventListener('change', () => {
+    slow = reducedMotion.matches;
+    if (!slow) loadMedia();
+    fit();
+  });
   // The rows' words are in the page (for screen readers too); the email's link
   // lies over its painted letters.
   const rowEls = [...document.querySelectorAll('[data-info] [data-row]')];
@@ -530,13 +535,14 @@ if (stage && framesEl) {
     over = tail ? 0 : Math.max(0, scrollY - max);
     under = over >= innerHeight && !(intro && intro.getBoundingClientRect().bottom > 0); // covered
     stage.style.visibility = under ? 'hidden' : '';
-    if (reel && (target > 0 || tail)) wantReel();
+    if (!slow && reel && (target > 0 || tail)) wantReel();
     document.body.classList.toggle('is-reading', under);
     // Only the mark at rest is a link (not as the footer leaves it); once
     // scrolling in, the pictures are not, and the header and the studio's
     // line along the bottom go.
-    if (stage.inert !== (target > 0 || tail)) stage.inert = target > 0 || tail;
-    document.body.classList.toggle('is-diving', target > 0);
+    const leaving = slow ? scrollY > 0 && !tail : target > 0;
+    stage.inert = leaving || tail;
+    document.body.classList.toggle('is-diving', leaving);
     syncLogo(tail);
   }
 
@@ -613,7 +619,7 @@ if (stage && framesEl) {
   let atStep = 0; // without auto: the stretch of the dive the picture is for
   let cursor = 0; // and the next frame to fetch, round the shuffled list
   const load = () => {
-    if (videoAtStart()) return;
+    if (slow || videoAtStart()) return;
     if (!params.auto) {
       // A pool to pick from, not all decoded at once (a few hundred MB).
       for (let tries = 0; decoded.size + pending.size < pool && pending.size < PARALLEL && tries < frames.length; tries++) {
@@ -750,6 +756,14 @@ if (stage && framesEl) {
     }
     ctx.globalCompositeOperation = 'destination-in';
     ctx.drawImage(mask, 0, 0);
+    // Keep the contact line solid while the picture shows through the mark.
+    const contact = shape.rows[1];
+    if (contact && params.light && !params.invert && !ap && !view.fade) {
+      const px = cw / slide.clientWidth;
+      ctx.globalCompositeOperation = 'source-atop';
+      ctx.fillStyle = params.ground;
+      ctx.fillRect(0, (view.y + contact.y * view.s) * px - 1, cw, contact.h * view.s * px + 2);
+    }
     ctx.globalCompositeOperation = 'source-over';
   }
 
@@ -817,7 +831,7 @@ if (stage && framesEl) {
 
     if (dives && view.t !== target) {
       view.t += (target - view.t) * (1 - Math.exp(-dt / 110));
-      if (Math.abs(target - view.t) < 1e-4) view.t = target;
+      if (slow || Math.abs(target - view.t) < 1e-4) view.t = target;
       frame();
       dirty = maskDirty = true;
     }
@@ -834,11 +848,11 @@ if (stage && framesEl) {
     const byScroll = AT_REST / (1 + speedNow * 14);
     const tempo = Math.max(params.speed, Math.min(byDive, byScroll));
     fadeFor = params.auto && tempo > CUT_FROM ? Math.min(FADE, tempo * 0.55) : 0;
-    const base = slow ? 2500 : shown < 0 ? params.speed : tempo; // off the poster at once
+    const base = shown < 0 ? params.speed : tempo; // off the poster at once
     const landed = dives && params.land && target >= 1;
     const hold = landed ? 1 : dives && params.land ? view.e : 0;
     const every = Math.max(1, Math.round((base * Math.pow(Math.max(1, HOLD / base), hold)) / refresh));
-    if (!params.auto && !document.hidden && !under && !onReel && !videoAtStart()) {
+    if (!slow && !params.auto && !document.hidden && !under && !onReel && !videoAtStart()) {
       // At rest, the poster's own (the first frame); then a hard cut to one
       // at random each time the scroll reaches another stretch, the one gone
       // let go and another fetched for the pool.
@@ -858,7 +872,7 @@ if (stage && framesEl) {
           load();
         }
       }
-    } else if (params.auto && !document.hidden && !params.paused && !landed && !under && !onReel && !videoAtStart() && ++ticks >= every) {
+    } else if (!slow && params.auto && !document.hidden && !params.paused && !landed && !under && !onReel && !videoAtStart() && ++ticks >= every) {
       if (broken.has(next)) next = (next + 1) % frames.length;
       const bitmap = decoded.get(next);
       if (bitmap) {
@@ -875,7 +889,7 @@ if (stage && framesEl) {
     // The reel either starts inside the mark or takes over during the dive.
     // It rests out of sight, and starts over when the slideshow comes back.
     if (reel && !glass) {
-      const want = videoAtStart() || view.t > params.reel;
+      const want = !slow && (videoAtStart() || view.t > params.reel);
       if (want && reel.readyState >= 2 && !onReel) { onReel = true; show(reel, -2, onScreen); }
       else if (onReel && !want) {
         onReel = false;
@@ -901,6 +915,7 @@ if (stage && framesEl) {
   if (dives) {
     // The intro always starts at the mark.
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    stage.setAttribute('aria-label', 'Enter the SMASH studio');
     document.body.classList.add('can-dive');
     addEventListener('scroll', track, { passive: true });
     addEventListener('scrollend', track); // a jump back to the top put off while a fling ran
@@ -918,8 +933,6 @@ if (stage && framesEl) {
     const settled = () => {
       if (!landedLogo || !intro) return diveEnd() + innerHeight * 0.2;
       const box = intro.getBoundingClientRect();
-      // (Under the page's top margin only, now the corner logo is off: Jonas,
-      // 2026-12-06, "everything can move up a bit".)
       return Math.max(diveEnd(), box.top + scrollY - landedLogo.offsetTop);
     };
     // The logo on a project's or an offering's page leads here (/#studio):
@@ -1006,7 +1019,7 @@ if (stage && framesEl) {
   // far before the top and passes through it, as the scroll would.
   let gliding = 0;
   function glide(to, wrap = 0) {
-    if (slow) return scrollTo(0, to);
+    if (slow) return studio();
     const run = ++gliding, from = scrollY - wrap, start = performance.now(), length = 2600;
     const root = document.documentElement.style;
     const stop = () => { gliding++; end(); };
@@ -1139,8 +1152,8 @@ if (stage && framesEl) {
       else pane.hidden = !pane.hidden;
       remember(!pane.hidden);
     }
-    if (key === 'a' || key === 'i' || key === 's') {
-      if (key === 'a' || key === 'i') params.invert = !params.invert; // I too, as on the landing (Jonas, 2026-12-06)
+    if (key === 'a' || key === 's') {
+      if (key === 'a') params.invert = !params.invert;
       if (key === 's') params.light = !params.light;
       pane?.refresh();
       drawMark();
@@ -1161,14 +1174,14 @@ if (stage && framesEl) {
 // feed adds below have it too.
 const moving = (tile, on) => {
   const film = tile.querySelector('.tile-video');
-  if (!film) return;
-  if (on) film.play().then(() => tile.classList.add('is-moving')).catch(() => {});
+  if (!film || (on && reducedMotion.matches)) return;
+  if (on) film.play().then(() => { if (!film.paused) tile.classList.add('is-moving'); }).catch(() => {});
   else { tile.classList.remove('is-moving'); film.pause(); }
 };
 for (const [type, on] of [['pointerover', true], ['pointerout', false]]) {
   document.addEventListener(type, (e) => {
     const tile = e.target.closest?.('.tile');
-    if (tile && !tile.contains(e.relatedTarget)) moving(tile, on);
+    if (e.pointerType !== 'touch' && tile && !tile.contains(e.relatedTarget)) moving(tile, on);
   });
 }
 
@@ -1178,6 +1191,7 @@ for (const [type, on] of [['pointerover', true], ['pointerout', false]]) {
 const SLIDE = 320; // ms a picture stays: cut, no fade
 const slideshows = new WeakMap();
 const sliding = (pillar, on) => {
+  if (on && reducedMotion.matches) return;
   const list = (pillar.dataset.slides || '').split(' ').filter(Boolean);
   if (!list.length) return;
   let s = slideshows.get(pillar);
@@ -1197,7 +1211,7 @@ const sliding = (pillar, on) => {
     const pic = new Image();
     pic.src = list[s.at];
     pic.decode().catch(() => {}).then(() => {
-      if (run !== s.run) return;
+      if (run !== s.run || reducedMotion.matches) return;
       s.img.src = pic.src;
       pillar.classList.add('is-sliding');
       s.timer = setTimeout(next, SLIDE);
@@ -1213,6 +1227,12 @@ if (matchMedia('(hover: hover)').matches) {
     });
   }
 }
+
+reducedMotion.addEventListener('change', () => {
+  if (!reducedMotion.matches) return;
+  document.querySelectorAll('.tile.is-moving').forEach((el) => moving(el, false));
+  document.querySelectorAll('.pillar.is-sliding').forEach((el) => sliding(el, false));
+});
 
 // A project's title over its hero, the page's full width (main.css): its
 // capitals one height on every page, the band main.css sets, and the line
@@ -1277,18 +1297,23 @@ if (document.querySelector('.has-hero .project-title')) {
   }).observe(document.querySelector('main') ?? document.body, { childList: true });
 }
 
-// The index of every project (index.njk), on a project's page and an
-// offering's: opened by an Index button or the I key, closed by its × or Esc,
-// never by a click beside its cards (Jonas, 2026-12-06). The page under it
-// holds still while it is open. On a project's page a card goes there as the
-// strip does (`picking`, set below); elsewhere it is a link.
-let picking = null;
+// Shared project index. Let ordinary links create browser history entries.
 const sheet = document.getElementById('index');
+// The floating mark turns brown as a yellow contact panel passes under it.
+const indexLogo = document.querySelector('.index-logo');
+function syncIndexColor() {
+  if (!indexLogo || sheet?.open) return;
+  const { x, y, width, height } = indexLogo.getBoundingClientRect();
+  const under = document.elementsFromPoint(x + width / 2, y + height / 2);
+  indexLogo.classList.toggle('over-contact', under.some((el) => el.matches('.cta')));
+}
+
 if (sheet) {
   const search = sheet.querySelector('.index-search');
   const open = () => {
     if (sheet.open) return;
-    document.documentElement.classList.add('has-index');
+    search.value = '';
+    filter();
     sheet.showModal();
     sheet.scrollTop = 0;
     // With a keyboard at hand, straight into the search; on a touch screen
@@ -1296,20 +1321,29 @@ if (sheet) {
     if (search && matchMedia('(hover: hover)').matches) search.focus({ preventScroll: true });
     else sheet.focus({ preventScroll: true });
   };
-  // Finding a project (index.njk): every word typed must be in a card's
-  // words (name, place, client, year, credits, introduction); nothing more
-  // is said when none does.
+  const results = sheet.querySelector('.index-results');
+  const status = results.querySelector('[role="status"]');
+  const clear = results.querySelector('button');
   const plain = (s) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
   const filter = () => {
     const words = plain(search?.value ?? '').split(/\s+/).filter(Boolean);
+    let count = 0;
     for (const card of sheet.querySelectorAll('.index-card')) {
       const ok = words.every((w) => card.dataset.search.includes(w));
       card.hidden = !ok;
+      if (ok) count++;
     }
+    results.hidden = !words.length;
+    status.textContent = count + (count === 1 ? ' project' : ' projects');
+    sheet.scrollTop = 0;
   };
-  search?.addEventListener('input', filter);
+  search.addEventListener('input', filter);
+  clear.addEventListener('click', () => {
+    search.value = '';
+    filter();
+    search.focus({ preventScroll: true });
+  });
   const close = () => { if (sheet.open) sheet.close(); };
-  sheet.addEventListener('close', () => document.documentElement.classList.remove('has-index'));
   document.addEventListener('click', (e) => {
     if (e.target.closest?.('[data-index-open]')) open();
     else if (e.target.closest?.('[data-index-close]')) close();
@@ -1320,12 +1354,43 @@ if (sheet) {
     if (sheet.open) close(); else open();
   });
   sheet.addEventListener('click', (e) => {
-    const card = e.target.closest('.index-card');
-    if (!card || !picking || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
+    if (!e.target.closest('a') || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     close();
-    picking(card.dataset.slug);
   });
+}
+
+// A URL reached by scrolling can reopen as a standalone page on Back.
+// Its title has different top padding there, so bookmark the introduction.
+const start = document.querySelector('main > .project, main > .offering');
+let restoring = false;
+if (start) {
+  const anchor = (page) => page.querySelector('.project-lead, .category-head') ?? page;
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ||
+        !e.target.closest?.('.index-card, .index-home, .category-tiles a')) return;
+    const pages = document.querySelectorAll('main > .project, main > .offering');
+    const page = [...pages].findLast((el) => el.getBoundingClientRect().top <= innerHeight / 2);
+    if (!page || page === start) return; // the browser restores the first page itself
+    const bookmark = { slug: page.dataset.slug, top: anchor(page).getBoundingClientRect().top };
+    history.replaceState({ ...history.state, bookmark }, '');
+  });
+  const saved = history.state?.bookmark;
+  if (saved?.slug === start.dataset.slug && performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+    // Keep the browser from applying the old feed's absolute position
+    // after our relative one. Native restoration resumes after pageshow.
+    restoring = true;
+    history.scrollRestoration = 'manual';
+    const shown = document.readyState === 'complete' || new Promise((resolve) => {
+      addEventListener('pageshow', resolve, { once: true });
+    });
+    Promise.all([shown, document.fonts.ready]).then(() => requestAnimationFrame(() => {
+      scrollBy({ top: anchor(start).getBoundingClientRect().top - saved.top, behavior: 'instant' });
+      const { bookmark, ...rest } = history.state;
+      history.replaceState(rest, '');
+      restoring = false;
+      history.scrollRestoration = 'auto';
+    }));
+  }
 }
 
 // A project's own page is the start of the feed: it carries on into the next
@@ -1339,7 +1404,7 @@ const own = !stage && document.querySelector('main > article.project');
 if (own) {
   own.querySelector('.next')?.remove();
   const end = document.querySelector('main > .cta');
-  const box = own.parentElement; // the feed's (own itself may go, when the feed starts over)
+  const box = own.parentElement;
   const feed = createFeed(box, { end, onInsert: (el) => drawMarks(el) });
   const path = location.pathname;
   let queued = false;
@@ -1355,39 +1420,15 @@ if (own) {
     const color = (at || own).dataset.color;
     if (color) document.body.style.setProperty('--tint', color);
   };
-  // No strip of every project down the side any more (Jonas, 2026-12-06):
-  // the SMASH logo in the corner opens the index, and that is the menu.
-  // A project picked in the index: glided to when the feed has it
-  // already; else the page fades, the feed starts over from it, and it fades
-  // back in at its top. Resolves once it is there.
-  const pick = async (slug) => {
-    const there = [...box.querySelectorAll(':scope > .project')].find((a) => a.dataset.slug === slug);
-    if (there) {
-      const ended = new Promise((resolve) => {
-        addEventListener('scrollend', resolve, { once: true });
-        setTimeout(resolve, 1600);
-      });
-      scrollTo({ top: there.getBoundingClientRect().top + scrollY, behavior: 'smooth' });
-      return ended;
-    }
-    document.body.classList.add('is-switching');
-    await new Promise((resolve) => setTimeout(resolve, 280));
-    if (!(await feed.start(slug))) { location.href = `/${slug}/`; return; }
-    scrollTo({ top: 0, behavior: 'instant' });
-    feed.address(slug);
-    tint();
-    soon();
-    document.body.classList.remove('is-switching');
-  };
-  picking = pick;
   const follow = () => {
     queued = false;
+    syncIndexColor();
     feed.grow();
     feed.address(feed.read() || feed.first);
     tint();
     // Moved on to another project, a reload opens that one from its top;
     // still on this page's own, Back and reload keep the place as usual.
-    if ('scrollRestoration' in history) history.scrollRestoration = location.pathname === path ? 'auto' : 'manual';
+    if (!restoring && 'scrollRestoration' in history) history.scrollRestoration = location.pathname === path ? 'auto' : 'manual';
   };
   const soon = () => { if (!queued) { queued = true; requestAnimationFrame(follow); } };
   addEventListener('scroll', soon, { passive: true });
@@ -1474,6 +1515,7 @@ if (!stage) {
     // The one being read: the last whose top has passed the middle of the screen.
     const follow = () => {
       queued = false;
+      syncIndexColor();
       grow();
       let reading = offering;
       for (const el of offerings()) {
@@ -1486,7 +1528,7 @@ if (!stage) {
         document.title = `${reading.dataset.title} — SMASH`;
       }
       // Moved on to another offering, a reload opens that one from its top.
-      if ('scrollRestoration' in history) history.scrollRestoration = location.pathname === home ? 'auto' : 'manual';
+      if (!restoring && 'scrollRestoration' in history) history.scrollRestoration = location.pathname === home ? 'auto' : 'manual';
     };
     let queued = false;
     const soon = () => { if (!queued) { queued = true; requestAnimationFrame(follow); } };

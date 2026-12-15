@@ -19,7 +19,8 @@
 @font-face { font-family: "Season Mix"; font-weight: 400; font-style: italic; font-display: swap; src: url(/fonts/SeasonMix-RegularItalic.woff) format("woff"); }
 
 :root {
-  --logo-w: clamp(48px, 5.2vw, 80px); /* the SMASH logo in the corner (index.njk), which opens the index */
+  --logo-w: clamp(48px, 3.4vw, 64px);
+  --logo-top: max(16px, var(--margin), env(safe-area-inset-top));
   /* A dark, warm brown with light text, in light and dark mode alike (the H
      panel can set another, ?palette= too); SMASH yellow round the mark on the
      landing. */
@@ -162,31 +163,31 @@ body::after {
 
 .home { height: 100svh; overflow: hidden; background: var(--black); color: #fff; }
 .home .site-header { display: none; }
-/* A project page opens on its hero; no header. */
+/* The mark floats over the work and opens the project index. */
 :is(.project-page, .category-page) .site-header { display: none; }
-
-.stage { position: fixed; inset: 0; display: block; }
-/* Above the film and the studio: it stays in the corner as the page scrolls. */
-.landed-logo {
-  --logo-top: max(16px, var(--margin), env(safe-area-inset-top));
+.index-logo {
   position: fixed;
   top: var(--logo-top);
-  right: max(var(--margin), env(safe-area-inset-right)); /* top right, over the headline's empty side (Jonas, 2026-12-06) */
-  z-index: 20; /* over the studio as it scrolls, so it stays in sight (Jonas, 2026-12-06) */
-  width: var(--logo-w); /* as the index's logo on the other pages */
+  right: max(var(--margin), env(safe-area-inset-right));
+  z-index: 32;
+  width: var(--logo-w);
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
   color: var(--accent);
   cursor: pointer;
+}
+.index-logo svg { display: block; width: 100%; height: auto; }
+.index-logo.over-contact { color: var(--ground); }
+.index-logo:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+.stage { position: fixed; inset: 0; display: block; }
+.landed-logo {
   transform: translateY(calc((var(--logo-progress, 0) - 1) * (100% + var(--logo-top))));
   visibility: hidden;
-  pointer-events: none;
 }
-.landed-logo svg { display: block; width: 100%; height: auto; }
-/* Shown with the studio, it opens the index (Jonas, 2026-12-07). */
-.landed-logo.is-visible { visibility: visible; pointer-events: auto; }
-.landed-logo:focus, .landed-logo:focus-visible { outline: none; }
+.landed-logo.is-visible { visibility: visible; }
 @media (prefers-reduced-motion: reduce) { .landed-logo { transform: none; } }
 .slide {
   position: absolute;
@@ -243,26 +244,21 @@ body::after {
 .is-plain > .about-knock { display: none; }
 .is-plain > .about-intro:last-child .about-head { color: var(--accent); }
 .home:not(.can-dive) .about { display: none; }
-/* The intro, striking: a chunky headline in the mask's capitals, the words
-   beside it large. */
-.about-intro { padding-top: 0; align-items: start; row-gap: 32px; } /* the headline's top level with the logo's in the corner (Jonas, 2026-12-07) */
+.about-intro { align-items: start; row-gap: clamp(20px, 2.2vw, 32px); }
 .about-head {
   grid-column: 1 / span 6;
   margin: 0;
   font: 400 clamp(36px, 5.2vw, 84px) / 0.86 var(--display); /* smaller and tighter (Jonas, 2026-12-06) */
   text-transform: uppercase;
 }
-/* The words beside the headline, its top level with the headline's, the
-   paragraphs running on, and a small button under them, as on
-   gentilhomme.com (Jonas, 2026-12-06). */
 .about-text { grid-column: 1 / -1; max-width: 30em; font: 400 clamp(20px, 2vw, 32px) / 1.18 var(--serif); } /* under the headline at every width, the button with it (Jonas, 2026-12-07: "text under is way better"); never a long line, about 65 letters */
-.about-text p { margin: 0; }
+.about-text p + p { margin-top: 0.6em; }
 .about-text .about-cta { margin-top: 1.1em; }
 .about-button { display: inline-block; padding: 0.65em 0.85em 0.55em; border-radius: var(--radius); background: var(--accent); color: var(--on-accent); font: 400 clamp(15px, 1.2vw, 20px) / 1 var(--font); letter-spacing: 0.02em; text-transform: uppercase; text-decoration: none; transition: filter 0.2s; }
 .about-button:hover { filter: brightness(1.1); }
 /* No wider than three of the five cards under it (Jonas, 2026-12-07). */
 @media (min-width: 721px) { .about-text { max-width: min(calc((100% - 4 * var(--gutter)) * 3 / 5 + 2 * var(--gutter)), 30em); } }
-/* The studio's three offerings: tall pictures side by side, all but the
+/* The studio's offerings: tall pictures side by side, all but the
    screen's height, each named at its foot, as on gentilhomme.com. One hovered
    widens. */
 .row.pillars { display: flex; align-items: stretch; gap: var(--gutter); padding-inline: var(--margin); }
@@ -271,11 +267,10 @@ body::after {
    words leave, down to one margin from the window's foot, so they are seen
    whole with the intro above them (Jonas, 2026-12-07). */
 .about-first {
-  --strip: max(16px, var(--margin), env(safe-area-inset-top));
-  --about-air: clamp(52px, 6vw, 100px); /* over the introduction; 1.6 times that between it and the cards */
+  --about-air: clamp(52px, min(5.5vw, 8svh), 100px);
   display: flex;
   flex-direction: column;
-  min-height: max(560px, calc(100svh - var(--strip))); /* a screen at least; taller since the words stand under the headline */
+  min-height: max(560px, calc(100svh - var(--logo-top)));
   /* Its top edge fades from nothing into the ground, so the picture runs
      into the page as it slides up over it (Jonas, 2026-12-06). */
   /* eased (a scrim curve), long, so there is no edge to see */
@@ -298,6 +293,21 @@ body::after {
     color-mix(in srgb, var(--ground) 98.7%, transparent) calc(var(--fade) * 0.919),
     var(--ground) var(--fade));
 }
+/* Start the extra shade above the headline. It reaches full strength behind
+   the type, then meets the solid ground at the end of the vertical fade. */
+@media (prefers-reduced-motion: no-preference) {
+  .about-intro-wrap.is-plain::before {
+    --rise: clamp(140px, 24svh, 320px);
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--rise)) 0 auto;
+    height: calc(var(--rise) + var(--fade));
+    background: linear-gradient(to right, color-mix(in srgb, var(--ground) 74%, transparent) 46%, transparent);
+    mask-image: linear-gradient(transparent, rgb(0 0 0 / 0.1) calc(var(--rise) * 0.2),
+      rgb(0 0 0 / 0.9) calc(var(--rise) * 0.8), #000 var(--rise));
+    pointer-events: none;
+  }
+}
 /* The cards tall, as on gentilhomme.com: whatever the window has under the
    words, so they follow it as it is made taller or lower, with one margin
    under them as between them (Jonas, 2026-12-07); never under 250px. */
@@ -305,7 +315,7 @@ body::after {
 .about-first .pillar { height: auto; }
 .pillar { position: relative; display: block; flex: 1 1 0; min-width: 0; height: calc(100svh - 2 * var(--margin)); overflow: hidden; border-radius: var(--radius); color: #fff; transition: flex-grow 0.6s cubic-bezier(0.77, 0, 0.175, 1); }
 .pillar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.pillar::after { content: ""; position: absolute; inset: 50% 0 0; background: linear-gradient(rgb(0 0 0 / 0), rgb(0 0 0 / 0.55)); pointer-events: none; }
+.pillar::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(rgb(0 0 0 / 0), rgb(0 0 0 / 0.6)); pointer-events: none; }
 /* While pointed at, the offering's projects go by in its card (main.js),
    cut one to the next, no fade, over its own picture, which is back the
    moment the pointer leaves. */
@@ -317,10 +327,11 @@ body::after {
 .pillar-text { position: absolute; z-index: 1; inset: auto 0 0; padding: clamp(14px, 1.3vw, 24px); }
 .pillar-name { display: block; max-width: 9em; font: 400 clamp(28px, 2.9vw, 52px) / 0.92 var(--display); text-transform: uppercase; color: var(--over); }
 .pillar-name span { display: inline; }
-/* The whole picture, no shade under the name (landing.njk, is-cut), the
-   name in the light accent over it (Jonas, 2026-12-06). */
-.pillars.is-cut .pillar::after { display: none; }
-.pillars.is-cut .pillar-name { color: var(--over); } /* light again: dark names vanished on dark pictures (Jonas, 2026-12-06) */
+@media (min-width: 721px) {
+  .pillar-name { font-size: clamp(20px, 2.9vw, 52px); }
+  .pillar-text { padding: clamp(10px, 1.3vw, 24px); }
+  .pillar[href="/digital-out-of-home/"] .pillar-name span { display: block; white-space: nowrap; }
+}
 @media (hover: hover) {
   .pillar:hover { flex-grow: 1.45; }
 }
@@ -477,7 +488,7 @@ html::-webkit-scrollbar { display: none; }
    over its painted letters, and goes with them as the dive starts. */
 .info { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .info-mail { position: fixed; z-index: 10; color: transparent; overflow: hidden; }
-.info-mail:focus-visible { outline: 1px solid #fff; outline-offset: 4px; }
+.info-mail:focus-visible { outline: 2px solid var(--black); outline-offset: 4px; }
 .home.is-diving .info-mail { visibility: hidden; }
 /* S: black round the mark instead of yellow. (A, invert, is drawn into the mask.) */
 .home.light:not(.is-reading, .is-through) { background: var(--accent); } /* round the mark the landing is the accent (S: black); the page itself is brown */
@@ -507,12 +518,11 @@ html::-webkit-scrollbar { display: none; }
 
 /* ---- an offering's page (category.njk), as on gentilhomme.com ------------ */
 
-/* Under the hero, the name large, the three offerings beside it, this one
-   dark and marked in yellow. */
-.category-head { margin-top: clamp(32px, 4vw, 64px); align-items: start; row-gap: 24px; }
+/* Under the mask, the name and the opening paragraph share a row. */
+.category-head { margin-top: clamp(28px, 3vw, 52px); align-items: start; row-gap: 24px; }
 .category-title { grid-column: 1 / span 6; margin: 0; font: 400 clamp(48px, 7.4vw, 124px) / 0.92 var(--display); text-transform: uppercase; } /* as the footer's "Let's work together" */
 .category-title span { display: block; }
-.category-projects { padding-bottom: var(--row-gap); }
+.row.category-projects { margin-top: clamp(30px, 3.2vw, 56px); padding-bottom: var(--row-gap); }
 .category-tiles { row-gap: var(--gutter); align-items: start; } /* the words are on the pictures: as far apart down as across */
 .category-projects .tile { grid-column: span 4; display: flex; flex-direction: column; }
 /* A card's words over the foot of its picture, on a shade, as the offerings'
@@ -527,12 +537,8 @@ html::-webkit-scrollbar { display: none; }
 /* A card's first film, over its picture while the pointer is on it (main.js). */
 .tile-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.4s; pointer-events: none; }
 .tile.is-moving .tile-video { opacity: 1; }
-/* The picture through the mark at half the project pages' height, so the
-   projects' cards show on the first screen; the introduction flush with the
-   name, at the left margin. */
 .category-page .project-hero img { height: 40svh; }
-.offering .project-lead { margin-top: clamp(32px, 4vw, 64px); } /* as much air under the name as over it (Jonas, 2026-12-07: the row's gap was too much) */
-.offering .lead { grid-column: 1 / span 8; max-width: 26em; } /* never a long line (Jonas, 2026-12-07) */ /* flush left, on its page and where the feed carries it */
+.offering .lead { grid-column: 7 / -1; font-size: clamp(27px, 2.3vw, 38px); line-height: 1.16; }
 
 /* ---- work index -------------------------------------------------------- */
 
@@ -568,6 +574,9 @@ html::-webkit-scrollbar { display: none; }
 /* A project opens on its hero picture, its title in the titles' capitals. */
 .project-head { position: relative; }
 .project-head:not(.has-hero) { padding: clamp(48px, 8vw, 128px) var(--margin) clamp(24px, 3vw, 48px); }
+.project-meta { display: flex; flex-wrap: wrap; gap: 0.25em 1.25em; padding: max(14px, var(--margin)) var(--margin) 0; font: 400 clamp(16px, 1.4vw, 23px) / 1.2 var(--font); }
+.project-meta span:first-child { color: var(--accent); }
+@media (max-width: 720px) { .project-meta { flex-direction: column; } }
 .project-title { margin: 0; font: 400 clamp(48px, 7.4vw, 124px) / 0.92 var(--display); text-transform: uppercase; }
 .has-hero { position: relative; padding: var(--hero-pad) var(--hero-pad) 0; }
 .project { --hero-pad: 0px; } /* a project's hero edge to edge; an offering's keeps the margin round its mark */
@@ -630,7 +639,7 @@ main > .project ~ .project::before { content: ""; position: absolute; top: 0; le
    (half the page, less half a gutter), however wide the screen (Jonas,
    2026-12-06): the type has stopped growing there, so the lines would run on. */
 @media (min-width: 1600px) {
-  .project :is(.lead, .cell-text, .credits-list) { max-width: calc((100vw - 2 * var(--margin) - var(--gutter)) / 2); }
+  .project :is(.lead, .cell-text) { max-width: calc((100vw - 2 * var(--margin) - var(--gutter)) / 2); }
 }
 /* A small line in capitals over a text, as on gentilhomme.com. */
 .label { margin: 0 0 clamp(14px, 1.7vw, 26px); font: 400 clamp(11px, 1.04vw, 15px) / 1 var(--font); text-transform: uppercase; }
@@ -663,10 +672,9 @@ main > .project ~ .project::before { content: ""; position: absolute; top: 0; le
 /* Texts one after another read as one, a paragraph's space apart, the
    introduction and the text after it too. */
 .project .row-section + .row-section, .project .project-lead + .row-section { margin-top: var(--prose); }
-/* The introduction a row's gap under the hero (Jonas, 2026-12-07: it can
-   come up), and more air under it where pictures follow. */
-.project .project-lead { margin-top: var(--row-gap); }
-.project .project-lead + .row { margin-top: calc(var(--row-gap) * 1.6); }
+/* Keep the opening photograph close to the introduction. */
+.project .project-lead { margin-top: clamp(24px, 2.6vw, 48px); }
+.project .project-lead + .row { margin-top: clamp(32px, 4vw, 72px); }
 .project .project-lead + .row.row-section { margin-top: var(--prose); } /* the words after it read on from it */
 /* A text beside a picture is one of the pictures' rows: as far from the
    pictures before and after it as they are from each other (Jonas, 2026-12-06). */
@@ -700,7 +708,7 @@ main > .project ~ .project::before { content: ""; position: absolute; top: 0; le
 .credits a { color: var(--ink); }
 /* The credits, a line a role (project.njk): the role muted, the names in the
    ink, in two columns that line up down the list; one under the other on a phone. */
-.credits-list { grid-column: 1 / span 8; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.45em clamp(20px, 3vw, 56px); margin: 0; font: 400 var(--prose) / 1.2 var(--serif); }
+.credits-list { grid-column: 1 / span 8; display: grid; grid-template-columns: fit-content(40%) minmax(0, 1fr); overflow-wrap: anywhere; gap: 0.45em clamp(20px, 3vw, 56px); margin: 0; font: 400 var(--prose) / 1.2 var(--serif); }
 .credit { display: contents; }
 .credit dt { color: var(--muted); }
 .credit dd { margin: 0; color: var(--ink); }
@@ -722,16 +730,9 @@ main > .project ~ .project::before { content: ""; position: absolute; top: 0; le
 .project .row-section + .row-credits { margin-top: var(--prose); } /* with no pictures, they read on from the words */
 .project .row-credits + .row { margin-top: calc(var(--row-gap) * 2); }
 
-/* The Index: the SMASH logo in the top right corner (Jonas, 2026-12-06,
-   after the bottom right and the top left), on a project's page and an
-   offering's: the menu. */
-.index-logo { position: fixed; z-index: 32; right: max(var(--margin), env(safe-area-inset-right)); top: max(var(--margin), env(safe-area-inset-top)); width: var(--logo-w); padding: 0; border: 0; background: none; color: var(--accent); cursor: pointer; } /* no shadow (Jonas, 2026-12-06) */
-.index-logo svg { display: block; width: 100%; height: auto; }
-.index-logo:focus, .index-logo:focus-visible { outline: none; } /* no frame round it, not even after Esc */
-
 /* The index (index.njk): every project at once, by offering, over the page,
    which holds still under it. */
-.has-index { overflow: hidden; }
+html:has(.index-sheet[open]) { overflow: hidden; }
 .index-sheet { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: var(--margin); border: 0; background: color-mix(in oklab, var(--ground) 94%, transparent); color: var(--ink); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .index-sheet:focus, .index-name a:focus { outline: none; } /* no blue ring round the dialog or an offering's name (Jonas, 2026-12-06) */ /* it takes the focus itself as it opens, not its first link */
 .index-sheet::backdrop { background: rgb(0 0 0 / 0.4); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
@@ -751,27 +752,26 @@ main > .project ~ .project::before { content: ""; position: absolute; top: 0; le
 .index-card .tile-media { position: relative; display: block; aspect-ratio: 4 / 3; border-radius: var(--radius); }
 .index-card .tile-media::after { content: ""; position: absolute; z-index: 1; inset: 45% 0 0; background: linear-gradient(rgb(0 0 0 / 0), rgb(0 0 0 / 0.6)); pointer-events: none; }
 .index-card .tile-title { font-size: clamp(16px, 9.5cqi, 34px); }
-.index-card .label { font-size: clamp(9px, 3.4cqi, 12px); }
+.index-card .label { display: flex; gap: 0.65em; font-size: clamp(11px, 4.5cqi, 12px); letter-spacing: normal; }
+.index-place { overflow: hidden; text-overflow: ellipsis; }
+.index-card .label span:last-child { flex: none; }
 .index-card .tile-text { gap: 4px; padding: clamp(8px, 0.7vw, 12px) clamp(9px, 0.8vw, 14px); } /* the name close to the corner (Jonas, 2026-12-06) */
 .index-card[hidden], .index-group[hidden] { display: none; }
 /* Over the cards, held at the top as they scroll: the search, the years as
    quick filters, and the ×. */
-.index-filter { position: sticky; top: calc(-1 * var(--margin)); z-index: 3; --ctl-font: clamp(20px, 1.8vw, 28px); --ctl: calc(var(--ctl-font) * 1.95 + 3px); display: flex; flex-wrap: wrap; align-items: center; gap: 12px clamp(12px, 1.4vw, 24px); margin: calc(-1 * var(--margin)) calc(-1 * var(--margin)) var(--gutter); padding: var(--margin); pointer-events: none; } /* no band: the controls float over the cards (Jonas, 2026-12-06) */
+.index-filter { position: sticky; top: calc(-1 * var(--margin)); z-index: 3; --ctl-font: clamp(20px, 1.8vw, 28px); --ctl: calc(var(--ctl-font) * 1.95 + 3px); display: flex; align-items: center; gap: clamp(8px, 1.4vw, 24px); margin: calc(-1 * var(--margin)) calc(-1 * var(--margin)) var(--gutter); padding: var(--margin); pointer-events: none; } /* no band: the controls float over the cards (Jonas, 2026-12-06) */
 .index-filter > * { pointer-events: auto; }
 /* Each control on a pill of its own, the cards showing round them. */
 .index-search, .index-filter .index-close { background: color-mix(in oklab, var(--ground) 82%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 6px 24px rgb(0 0 0 / 0.35); }
-.index-search { flex: 1 1 280px; min-width: 0; max-width: 560px; height: var(--ctl); padding: 0.4em 0.9em 0.35em; border: 1.5px solid color-mix(in oklab, var(--accent) 45%, transparent); border-radius: var(--radius); color: var(--ink); font: 400 var(--ctl-font) / 1.2 var(--serif); outline: none; -webkit-appearance: none; appearance: none; }
+.index-search { flex: 1 1 0; min-width: 0; max-width: 560px; height: var(--ctl); padding: 0.4em 0.9em 0.35em; border: 1.5px solid color-mix(in oklab, var(--accent) 45%, transparent); border-radius: var(--radius); color: var(--ink); font: 400 var(--ctl-font) / 1.2 var(--serif); outline: none; -webkit-appearance: none; appearance: none; }
 .index-search::placeholder { color: var(--muted); }
 .index-search:focus { border-color: var(--accent); }
 .index-search::-webkit-search-cancel-button { -webkit-appearance: none; }
 .index-sheet > .index-cards { margin-top: var(--gutter); }
 .index-home { flex: none; display: flex; align-items: center; height: var(--ctl); color: var(--accent); } /* the SMASH logo alone, no box, as tall as the search beside it (Jonas, 2026-12-06) */
 .index-home svg { display: block; height: 100%; width: auto; }
-.index-none { margin: var(--gutter) 0; font: 400 clamp(20px, 1.8vw, 28px) / 1.2 var(--serif); color: var(--muted); }
-/* A name picked whose project is not in the feed yet: the page fades out
-   while the feed starts over from it (main.js), and back in at its top. */
-.project-page main { transition: opacity 0.28s var(--ease); }
-.project-page.is-switching main { opacity: 0; }
+.index-results { display: flex; align-items: center; gap: 1em; font-size: clamp(16px, 1.3vw, 20px); }
+.index-results button { padding: 0; min-height: 42px; border: none; color: var(--accent); background: none; text-decoration: underline; text-underline-offset: 0.2em; font: inherit; cursor: pointer; }
 
 .next {
   margin-top: var(--row-gap);
@@ -801,12 +801,16 @@ main > .project ~ .project::before { content: ""; position: absolute; top: 0; le
   .f-mail, .site-footer .f-mail { grid-column: 7 / span 6; justify-self: end; }
   .f-top { display: none; }
   .page-title, .project-title, .lead, .about-head, .about-text { grid-column: 1 / -1; }
+  .project .lead, .offering .lead { grid-column: 1 / -1; }
+  .row-section .prose, .row-split .prose { line-height: 1.26; }
   .cta-title { grid-column: 1 / -1; }
   .cta-mail { font-size: 7.4vw; }
   .row.pillars { flex-direction: column; }
   /* On a phone the cards stand one under the other, wider than tall (a
      screen tall each was too much: Jonas, 2026-12-06). */
   .about-first { display: block; height: auto; min-height: 0; }
+  .about-intro-wrap.is-plain::before { background: color-mix(in srgb, var(--ground) 78%, transparent); }
+  .about-head { padding-right: calc(var(--logo-w) + 2 * var(--gutter)); }
   .about-first .pillar { flex: none; height: auto; aspect-ratio: 4 / 3; }
   .about-first > .row.pillars { height: auto; min-height: 0; } /* each card its own height, one under the other */
   .category-title, .category-projects .tile { grid-column: 1 / -1; }
@@ -823,6 +827,10 @@ main > .project ~ .project::before { content: ""; position: absolute; top: 0; le
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .home.can-dive .dive-track { height: 100svh; }
+  .home .about-first { background: var(--ground); }
+  .pillar:is(:hover, :focus-visible) { flex-grow: 1; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
 }
 

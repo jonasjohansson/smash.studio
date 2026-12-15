@@ -23,9 +23,22 @@ const IMAGE_OPTIONS = {
   sharpWebpOptions: { quality: 86 },
 };
 
+// An interrupted build can leave empty files that eleventy-img counts as
+// cache hits. Share one fresh render across all uses of the same picture.
+const repairs = new Map();
+async function imageVariants(src) {
+  const meta = await Image(src, IMAGE_OPTIONS);
+  const empty = meta.webp.find((file) => file.size === 0);
+  if (!empty) return meta;
+  if (!repairs.has(empty.outputPath)) {
+    repairs.set(empty.outputPath, Image(src, { ...IMAGE_OPTIONS, useCache: false }));
+  }
+  return repairs.get(empty.outputPath);
+}
+
 /** `<picture>` at the widths the grid actually uses; `sizes` comes from the column span. */
 async function image(src, alt = '', sizes = '100vw', loading = 'lazy', className = '') {
-  const meta = await Image(src, IMAGE_OPTIONS);
+  const meta = await imageVariants(src);
   return Image.generateHTML(meta, {
     alt, sizes, loading, decoding: 'async',
     ...(className && { class: className }),
@@ -38,7 +51,7 @@ async function image(src, alt = '', sizes = '100vw', loading = 'lazy', className
  * Same options as `image`, so it reuses those files rather than making more.
  */
 async function imageSrc(src, width = 640, format = 'webp') {
-  const sizes = (await Image(src, IMAGE_OPTIONS))[format];
+  const sizes = (await imageVariants(src))[format];
   return (sizes.filter((s) => s.width <= width).at(-1) ?? sizes[0]).url;
 }
 
@@ -69,18 +82,15 @@ async function clientNames(slug) {
 }
 
 /** A project as a card: in its offering's list, and in the index of every project (index.njk). */
-async function cardOf({ slug, title, caption, year, thumb, preview, blocks, tags, categories = [], credits: team = [] }) {
+async function cardOf({ slug, title, caption, place, city, year, thumb, preview, blocks, tags, categories = [], credits: team = [] }) {
   const credits = blocks.filter((b) => b.type === 'credits' || (b.type === 'text' && /^credits$/i.test(b.label ?? '')));
   const lead = blocks.find((b) => b.type === 'text' && !/^credits$/i.test(b.label ?? ''));
   return {
     slug, title, caption, year, cover: thumb,
-    // Where it was (or who it was for), over its name with its year: its
-    // caption after the kind of work ("Projection mapping · Great Synagogue,
-    // Stockholm").
-    place: caption ? caption.split(' · ').at(-1) : null,
+    place, city: city || place?.split(', ').at(-1),
     // What the index's search looks through: its name, where and for whom,
     // the year, its clients, the names in its credits and its introduction.
-    search: plain([title, caption, year, ...categories, ...(tags ?? []), ...(await clientNames(slug)), ...team.map((c) => `${c.role} ${c.names}`),
+    search: plain([title, caption, city, year, ...categories, ...(tags ?? []), ...(await clientNames(slug)), ...team.map((c) => `${c.role} ${c.names}`),
       ...credits.map((b) => (typeof b.content === 'string' ? b.content : JSON.stringify(b.items ?? b.content ?? ''))),
       lead?.content].join(' ').replace(/https?:\S+|[[\]()*_#<>"&]/g, ' ')),
     // Its film (its first, or the one chosen), for its card to play while
@@ -227,6 +237,9 @@ export default function (config) {
       // A tall panel crops the picture to its height: nearly the screen's on
       // a desktop, 5:4 of the width on a phone.
       const ar = Math.max(1, block.ar);
+      const work = projects.filter((p) => p.categories.includes(c.slug));
+      const first = work.findIndex((p) => p.slug === c.firstProject);
+      if (first > 0) work.unshift(...work.splice(first, 1));
       return {
         ...c,
         // Its words, one to a line in a title; an ampersand keeps to the word
@@ -238,12 +251,12 @@ export default function (config) {
         // shows a project once, there, though it may sit in several (Jonas,
         // 2026-12-07: "some projects show twice"); its search still finds it
         // by any of them.
-        projects: await Promise.all(projects.filter((p) => p.categories.includes(c.slug)).map(async (p) => ({
+        projects: await Promise.all(work.map(async (p) => ({
           ...(await cardOf(p)), home: p.categories.find((k) => categories.some((o) => o.slug === k)) === c.slug,
         }))),
         // Its projects' card pictures, to go by in its card on the landing
         // while pointed at (main.js).
-        slides: await Promise.all(projects.filter((p) => p.categories.includes(c.slug) && p.thumb && !p.unlisted).map((p) => imageSrc(p.thumb.src, 1280, 'webp'))),
+        slides: await Promise.all(work.filter((p) => p.thumb && !p.unlisted).map((p) => imageSrc(p.thumb.src, 1280, 'webp'))),
         // Shared, its picture with its name over it, as its card on the landing.
         description: summary(c.intro), share: summary(c.intro, 240), og: await ogCard(block.src, c.name), ogAlt: block.alt ?? c.name,
       };

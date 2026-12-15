@@ -83,15 +83,87 @@ const sheet = new Promise((resolve) => {
 });
 export const typeface = (text, font = `100px ${FONT}`) => sheet.then(() => document.fonts.load(font, text)).catch(() => {});
 
-// Videos play only while on screen: the feed only grows, and every copy left
-// playing above the reader would go on decoding.
-const inView = new IntersectionObserver((entries) => {
-  for (const { target, isIntersecting } of entries) {
-    if (isIntersecting) target.play().catch(() => {});
-    else target.pause();
+// Keep only nearby films in the scroll handler. Posters are in the HTML,
+// but a film has no source until it is within one screen of the viewport.
+function gallery(container) {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const index = document.getElementById('index');
+  const near = new Set();
+  let active, observer, queued = false;
+
+  function update() {
+    queued = false;
+    let best, area = 0;
+    if (!document.hidden && !index?.open) {
+      for (const film of near) {
+        const rect = film.getBoundingClientRect();
+        const visible = (Math.min(innerHeight, rect.bottom) - Math.max(0, rect.top)) * rect.width;
+        if (visible > area) { best = film; area = visible; }
+        if (visible <= 0 && !film.paused) film.pause();
+      }
+    }
+    if (reduced.matches) best = undefined;
+    if (active === best) return;
+    active?.pause();
+    active = best;
+    active?.play().catch(() => {});
   }
-});
-const watch = (article) => article.querySelectorAll('video[autoplay]').forEach((v) => inView.observe(v));
+
+  function schedule() {
+    if (!queued) requestAnimationFrame(update);
+    queued = true;
+  }
+
+  function watch(article) {
+    for (const film of article.querySelectorAll('video[data-src]')) {
+      // The full-size link remains the fallback without JavaScript. For
+      // manual playback, give the native controls the whole target instead.
+      film.controls = reduced.matches;
+      film.loop = !reduced.matches;
+      if (film.controls) film.parentElement.removeAttribute('href');
+      else film.parentElement.href = film.dataset.src;
+      observer.observe(film);
+    }
+  }
+
+  function reset() {
+    observer?.disconnect();
+    near.clear();
+    observer = new IntersectionObserver((entries) => {
+      for (const { target: film, isIntersecting } of entries) {
+        if (isIntersecting) {
+          if (!film.hasAttribute('src')) {
+            film.preload = reduced.matches ? 'none' : 'metadata';
+            film.src = film.dataset.src;
+          }
+          near.add(film);
+        } else {
+          near.delete(film);
+          film.pause();
+        }
+      }
+      schedule();
+    }, { rootMargin: `${innerHeight}px 0px` });
+    watch(container);
+    update();
+  }
+
+  function pause() {
+    for (const film of near) film.pause();
+    active = undefined;
+  }
+  container.addEventListener('play', (event) => {
+    if (!near.has(event.target)) return;
+    for (const film of near) if (film !== event.target) film.pause();
+  }, true);
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', reset);
+  reduced.addEventListener('change', () => { pause(); reset(); });
+  document.addEventListener('visibilitychange', () => document.hidden ? pause() : schedule());
+  if (index) new MutationObserver(() => index.open ? pause() : schedule()).observe(index, { attributes: true, attributeFilter: ['open'] });
+  reset();
+  return watch;
+}
 
 // Projects go in before `end`, the page's own footer, which stays hidden
 // (main.css): where one offering gives way to the next, a copy of it goes in,
@@ -99,37 +171,21 @@ const watch = (article) => article.querySelectorAll('video[autoplay]').forEach((
 export function createFeed(container, { end = null, onInsert } = {}) {
   const articles = () => container.querySelectorAll(':scope > .project');
   const readable = () => container.querySelectorAll(':scope > .project, :scope > .offering');
-  let feed = [...articles()].map((a) => a.dataset.slug);
-  articles().forEach(watch);
+  const feed = [...articles()].map((a) => a.dataset.slug);
+  const watch = gallery(container);
   let feeding = false; // one on its way
   let missing = 0; // in a row without a page: all of them, and the feed stops
-  let run = 0; // bumped whenever the feed starts over
   const home = location.pathname;
   const homeTitle = document.title;
 
-  function clear() {
-    run++;
-    articles().forEach((a) => {
-      a.querySelectorAll('video').forEach((v) => inView.unobserve(v));
-      a.remove();
-    });
-    container.querySelectorAll(':scope > [data-between]').forEach((f) => f.remove());
-    feed = [];
-    feeding = false;
-    missing = 0;
-  }
-
-  // Resolves true once `slug` is in (or skipped, if it has no page); offline,
-  // it waits and tries the same one again, for as long as this run lasts.
+  // Retry the same project after a network error.
   function append(slug) {
-    const mine = run;
     feeding = true;
     const before = feed.at(-1);
     const turn = end && before && offering[before] !== offering[slug];
     return Promise.all([page(slug), turn ? offeringHead(offering[slug]) : null]).then(([article, head]) => {
-      if (mine !== run) return false;
       if (article === OFFLINE) {
-        return new Promise((resolve) => setTimeout(resolve, RETRY)).then(() => mine === run && append(slug));
+        return new Promise((resolve) => setTimeout(resolve, RETRY)).then(() => append(slug));
       }
       feeding = false;
       feed.push(slug);
@@ -161,17 +217,7 @@ export function createFeed(container, { end = null, onInsert } = {}) {
 
   return {
     get first() { return feed[0]; },
-    get length() { return feed.length; },
-    clear,
     grow,
-
-    // Start over from `slug`; resolves true once its page is in.
-    start(slug) {
-      if (feed[0] === slug) return Promise.resolve(true);
-      // Never leave another project's page below while this one loads.
-      clear();
-      return append(slug);
-    },
 
     // The project (or offering's opening) being read: the last one whose top
     // has passed the middle of the screen ('' before the first).

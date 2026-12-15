@@ -5,9 +5,8 @@
  * Authors write content in order and only place things when they care
  * (`size: half-left`, or `colStart`/`colSpan`). Everything unplaced is set by
  * rules, so pages vary without anyone laying them out by hand. A SMASH
- * project reads its hero, then its words together (the introduction, then
- * each further text, large, in the middle of the page), then its pictures
- * together, so it holds as one piece (Jonas, 2026-12-05); a page from the
+ * project opens with the hero, introduction and a whole gallery row before
+ * the story, followed by the rest of the gallery. A page from the
  * portfolio keeps its texts among its pictures, each over those that follow:
  *
  *  - a text is a section of its own, six columns in the middle of the page;
@@ -188,6 +187,14 @@ export function compose(project) {
     if (words.length) {
       const content = words.map((r) => r.cells[0].block.content.trim()).join('\n\n');
       rows.splice(rows.indexOf(words[0]), words.length, { kind: 'section', cells: [cell({ type: 'text', content }, SECTION)] });
+    }
+    // Move a complete row so authored pairs and the remaining gallery stay intact.
+    const pictureRow = (r) => r.kind === 'group' || r.kind === 'full';
+    const chosen = rows.find((r) => pictureRow(r) && media(r).includes(project.opening));
+    const first = chosen ?? rows.find(pictureRow);
+    if (first && first !== rows[0]) {
+      rows.splice(rows.indexOf(first), 1);
+      rows.unshift(first);
     }
     // The credits last, after the pictures.
     if (credited.length) rows.push({ kind: 'credits', cells: credited.map((b) => cell(b, SECTION)) });

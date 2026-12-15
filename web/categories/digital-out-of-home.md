@@ -3,5 +3,6 @@ name: Digital Out-of-Home
 label: "Screens that answer back"
 order: 4
 picture: /projects/vi-kommer-i-fred/pointing.jpg
+firstProject: vi-kommer-i-fred
 ---
-Interactive screens in public places: streets, squares, stations and arenas. A camera or sensor lets the people passing appear in the picture or change what it shows. We design the whole piece, from what people do in front of the screen to the 3D, the tracking and the software, and set it up on site with the media owner.
+Someone walking across a square sees themselves appear on a giant screen. We design what happens next, build the tracking software and install it with the media owner.

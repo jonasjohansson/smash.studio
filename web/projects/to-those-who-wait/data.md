@@ -2,6 +2,7 @@
 title: "To Those Who Wait"
 date: 2026-11-06
 smash: true
+city: Uppsala
 category: immersive-architecture
 caption: "Laser game · Uppsala Konsert & Kongress"
 tags: []

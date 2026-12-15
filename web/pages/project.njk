@@ -35,8 +35,10 @@ eleventyComputed:
     <h1 class="project-title"{% if p.fill %} style="--fill: url('{{ p.fill }}'){% if p.focus %}; --fill-at: {{ p.focus }}{% endif %}"{% endif %}>{% if p.fill %}<span>{{ p.title }}</span>{% else %}{{ p.title }}{% endif %}</h1>
   </header>
 
-  {# Over the introduction, where the project was (or who it was for) and when;
-     over each further text, what it is about: small, in capitals. #}
+  <p class="project-meta">
+    <span aria-hidden="true">{{ p.title }}</span>
+    <span>{% if p.place %}{{ p.place }}, {% endif %}{{ p.year }}</span>
+  </p>
   {% if p.rows.lead %}
   <div class="grid project-lead">
     <div class="lead">
@@ -61,7 +63,7 @@ eleventyComputed:
       {# Inline, not an include: async shortcodes render nothing inside includes. #}
       {# A picture or film links to its file, at full size, to open or pass on. #}
       {% if c.block.type == 'video' %}
-      <a class="cell-file" href="{{ c.block.src }}" target="_blank" rel="noopener"><video src="{{ c.block.src }}"{% if c.block.poster %} poster="/{{ c.block.poster }}"{% endif %} autoplay muted loop playsinline preload="metadata" aria-label="{{ c.block.alt }}" style="aspect-ratio: {{ c.block.ar }}"></video></a>
+      <a class="cell-file" href="{{ c.block.src }}" target="_blank" rel="noopener"><video data-src="{{ c.block.src }}"{% if c.block.poster %} poster="/{{ c.block.poster }}"{% endif %} muted loop playsinline preload="none" aria-label="{{ c.block.alt }}" style="aspect-ratio: {{ c.block.ar }}"></video></a>
       {% else %}
       <a class="cell-file" href="{% imageSrc c.block.src, 2800, 'webp' %}" target="_blank" rel="noopener">{% image c.block.src, c.block.alt, "(max-width: 720px) 100vw, " + ((c.vw or (c.span / 12 * 100)) | round) + "vw", ("eager" if first else "lazy") %}</a>
       {% endif %}

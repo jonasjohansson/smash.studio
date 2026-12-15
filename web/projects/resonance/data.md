@@ -2,6 +2,7 @@
 title: Resonance
 date: 2024-11-08
 smash: true
+city: Uppsala
 category: [immersive-architecture, originals]
 caption: "Interactive projection mapping · Uppsala Town Hall"
 color: '#4f0396'

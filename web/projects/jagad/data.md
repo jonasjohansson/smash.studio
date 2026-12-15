@@ -2,6 +2,7 @@
 title: Jagad
 date: 2026-02-26
 smash: true
+opening: /projects/jagad/hands.mp4
 category: [immersive-architecture, live-and-brand-experiences]
 caption: "Interactive projection mapping · for Kanal 5, Stockholm"
 tags:

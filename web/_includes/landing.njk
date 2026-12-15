@@ -28,7 +28,7 @@ layout: base.njk
 {% if not renderer %}
 {# The SMASH logo in the top right corner arrives with the studio after the
    dive and opens the index, as on every other page (Jonas, 2026-12-07). #}
-<button class="landed-logo" type="button" data-index-open data-landed-logo aria-label="Index of every project" inert>{% include "logo.svg" %}</button>
+<button class="index-logo landed-logo" type="button" data-index-open data-landed-logo aria-label="Open project index" aria-controls="index" aria-haspopup="dialog" inert>{% include "logo.svg" %}</button>
 {# What SMASH does and who it is, in rows of the mask along the top and
    bottom, as on svartljus.se: main.js paints these words there, the pictures
    showing through them. The studio, not its people. Here they are for screen
@@ -51,18 +51,19 @@ layout: base.njk
   {# `is-plain`: the headline in the light accent on the ground (back on
      2026-12-06: knocked out, a dark picture behind left it dark); without
      it, the knockout. #}
-  {# The intro and the three offerings share one screen, under the logo's
+  {# The intro and the five offerings share one screen, under the logo's
      strip of film (main.css), so the cards are seen whole with the words
      above them. #}
   <div class="about-first">
+  {% set headline = "SMASH is an experience design studio in Stockholm" %}
   <div class="about-intro-wrap is-plain">
-    <div class="grid about-intro about-knock" aria-hidden="true"><p class="about-head">SMASH is the one-stop experience design studio in Sweden</p></div>
-    <div class="grid about-intro about-knock about-knock-ground" aria-hidden="true"><p class="about-head">SMASH is the one-stop experience design studio in Sweden</p></div>
+    <div class="grid about-intro about-knock" aria-hidden="true"><p class="about-head">{{ headline }}</p></div>
+    <div class="grid about-intro about-knock about-knock-ground" aria-hidden="true"><p class="about-head">{{ headline }}</p></div>
     <div class="grid about-intro">
-      <h2 class="about-head">SMASH is the one-stop experience design studio in Sweden</h2>
+      <h2 class="about-head">{{ headline }}</h2>
       <div class="about-text">
-        <p>We are an artistic experience design studio. We bring people together around stories and audiovisual fireplaces: on a facade, in a museum, in an arena or a city square.</p>
-        <p>Each piece combines narrative, advanced technology and physical craft, tactile design and interaction. Our team takes it from the first idea through design, engineering and production to opening night.</p>
+        <p>In Uppsala, a crowd shares one button. Press too soon and the lines of light on the concert hall turn red and fall apart. To reach the next level, everyone has to wait.</p>
+        <p>We make work like this for public spaces, museums and live shows. Our team takes it from the first idea through design, engineering and production to opening night.</p>
         <p class="about-cta"><a class="about-button" href="mailto:hello@smash.studio">Work with us</a></p>
       </div>
     </div>
@@ -70,10 +71,7 @@ layout: base.njk
   {# The studio's offerings (categories/): tall pictures side by side, each
      named at its foot and leading to its page, as on gentilhomme.com. One
      hovered widens. #}
-  {# `is-cut`: the whole picture, the name in the ground's colour over it, as
-     if cut through the card (main.css). Without it, the name in the accent
-     over a shade. #}
-  <div class="row pillars is-cut">
+  <div class="row pillars">
     {% for c in categories %}
     <a class="pillar" href="/{{ c.slug }}/" data-slides="{{ c.slides | join(' ') }}">
       {{ c.picture | safe }}
