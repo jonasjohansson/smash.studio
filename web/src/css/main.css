@@ -232,8 +232,8 @@ body::after {
    top there) and the page starts over (Jonas, 2026-12-15, to try). */
 .home.can-dive.is-flat .stage { position: absolute; bottom: auto; height: 100svh; }
 .home.can-dive.is-flat .dive-track { height: 100svh; }
-.home.is-flat .about-first { background: var(--ground); }
-.home.can-dive.is-flat .about::after { display: none; }
+.home.is-flat .about-first { padding-top: var(--about-air); background: var(--ground); } /* as much air over the introduction as under it */
+.home.can-dive.is-flat .about::after, .home.is-flat .about-intro-wrap::before { display: none; } /* no film behind to fade into or shade (Jonas, 2026-12-15) */
 /* Reading, the landing is brown underneath too, so a fast fling never
    flashes its black where the browser has yet to paint. */
 /* Brown too once the dive is through and the mark gone (main.js), so a
