@@ -233,13 +233,13 @@ body::after {
 .home.can-dive.is-flat .stage { position: absolute; bottom: auto; height: 100svh; }
 .home.can-dive.is-flat .dive-track { height: 100svh; }
 .home.is-flat .about-first { padding-top: var(--about-air); background: var(--ground); } /* as much air over the introduction as under it */
-/* The yellow into the brown, two ways to try (main.js, ?fade= or H; Jonas,
-   2026-12-16): round the mark, brown by the bottom row (--contact, where
-   main.js lays it), whose words turn yellow; or under the fold, the
-   introduction's screen starting yellow. */
-.home.is-flat.fade-mark .stage { background: linear-gradient(to bottom in oklab, var(--accent) 40%, var(--ground) var(--contact, 90%)); }
-.home.is-flat.fade-fold .about-first { padding-top: calc(var(--about-air) * 2.5); background: linear-gradient(to bottom in oklab, var(--accent), var(--ground) calc(var(--about-air) * 2)); } /* brown before the words begin, which are light */
-.home.can-dive.is-flat .about::after, .home.is-flat .about-intro-wrap::before { display: none; } /* no film behind to fade into or shade (Jonas, 2026-12-15) */
+/* The yellow round the mark fades into the brown, brown by the bottom row
+   (--contact, where main.js lays it), whose words are yellow on it, and the
+   page runs on in the brown (Jonas, 2026-12-16: picked over a fade under the fold). */
+.home.is-flat .stage { background: linear-gradient(to bottom in oklab, var(--accent) 40%, var(--ground) var(--contact, 90%)); }
+/* And at the loop the brown turns yellow again into the mark coming up (Jonas, 2026-12-16). */
+.home.can-dive.is-flat .about::after { height: 50svh; background: linear-gradient(to bottom in oklab, var(--ground), var(--accent)); }
+.home.is-flat .about-intro-wrap::before { display: none; } /* no film behind to fade into or shade (Jonas, 2026-12-15) */
 /* Reading, the landing is brown underneath too, so a fast fling never
    flashes its black where the browser has yet to paint. */
 /* Brown too once the dive is through and the mark gone (main.js), so a

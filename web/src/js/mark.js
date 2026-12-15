@@ -152,7 +152,9 @@ export function markShape(p, W, H) {
   // below, is half one of the mark's slots, as its stroke is drawn.
   const row = p.info ? Math.round(H * p.infoSize) : 0;
   const gap = p.info ? Math.round(H * p.infoGap) : 0;
-  const inner = (W - 2 * pad) / (p.info ? 1 + p.stroke / UNITS.w : 1);
+  // At the sides the room can be set apart, in slots (infoSide): the landing's is one (Jonas, 2026-12-16).
+  const side = p.info ? (p.infoSide ?? 0.5) : 0;
+  const inner = (W - 2 * pad) / (1 + (2 * side * p.stroke) / UNITS.w);
   const edge = p.info ? (p.stroke * inner) / UNITS.w / 2 : 0;
   let bw = Math.max(1, inner);
   let bh = Math.max(1, H - 2 * pad - 2 * (edge + row + gap));
