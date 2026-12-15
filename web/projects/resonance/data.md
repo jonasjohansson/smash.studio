@@ -85,7 +85,7 @@ blocks:
       The pads were built to take snow, rain, frost and a great deal of jumping, with lights inside,
       and the facade, run live in [Unreal Engine](https://www.unrealengine.com/), answers each step
       as it lands. We drone-scanned the building and tested the projection on a laser-cut scale
-      model. In 2026 Resonance travelled to [BLINK](/resonance-blink/) in Cincinnati.
+      model. In 2026 Resonance travelled to BLINK in Cincinnati.
   - type: image
     src: /projects/resonance/03.jpg
     size: half-left
