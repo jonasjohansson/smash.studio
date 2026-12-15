@@ -50,16 +50,17 @@ blocks:
       climax where the gate falls back into open sky. Danny performed the song twice: at his heat in
       Eskilstuna on 24 February 2024, which he won, going straight to the final at Friends Arena in
       Stockholm on 9 March. Each night, more than three million people watched live.
+  - type: image
+    src: /projects/danny-saucedo/03.jpg
   - type: text
     content: >-
       Before the shows, we tested the visuals on a physical maquette, and built a custom
       [Unity](https://unity.com/) camera tool with the stage inside it, so the director of
       photography could plan the shots. The stage itself had three LED walls of 8 by 4.5 metres, an
       LED floor and the mapped gate.
-  - type: image
-    src: /projects/danny-saucedo/03.jpg
   - type: video
     src: /projects/danny-saucedo/stage.mp4
+    size: full
     poster: /projects/danny-saucedo/stage-poster.jpg
     ar: 1
     alt: "Danny walks up the stairs into the lit gate, then sings in front of the walls as the visuals move from red arches to purple skies and open clouds."

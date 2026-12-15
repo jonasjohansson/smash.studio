@@ -34,17 +34,17 @@ blocks:
       people for basketball. For the 2026 playoffs the Garden asked us for a halftime piece, and we
       made it for the whole arena: every side of the jumbotron, the ring of long screens, the lasers
       and the lights.
+  - type: video
+    src: /projects/knicks/first-cut.mp4
+    poster: /projects/knicks/first-cut-poster.jpg
+    ar: 1.777778
+    alt: A glowing point draws the first long cut across the concrete as blue beams pass in front of it.
   - type: text
     content: >-
       We called it The Core. A slab of concrete hangs above the court like a piece of New York
       itself. Lasers strike it and break through, into rock and down to a molten core, until what
       began as destruction turns precise and the Knicks crest is carved into the stone. We saw the
       team as the energy running deep beneath the city.
-  - type: video
-    src: /projects/knicks/first-cut.mp4
-    poster: /projects/knicks/first-cut-poster.jpg
-    ar: 1.777778
-    alt: A glowing point draws the first long cut across the concrete as blue beams pass in front of it.
   - type: image
     src: /projects/knicks/beams.jpg
     size: half-left
@@ -53,17 +53,17 @@ blocks:
     src: /projects/knicks/court.jpg
     size: half-right
     alt: The Knicks logo burns on the jumbotron under the words Always Knicks, above a court lit in orange.
-  - type: video
-    src: /projects/knicks/logo.mp4
-    poster: /projects/knicks/logo-poster.jpg
-    ar: 1.777778
-    alt: Sparks cut away the last of the concrete and the Knicks logo lights up in the middle of the jumbotron.
   - type: text
     content: >-
       At the Garden, the lights went down and stayed down. For a little over a minute the arena sat
       in the dark while white lasers struck the jumbotron and the cuts opened with sparks and
       falling pieces. Then everything went black for two seconds, the music dropped, the lasers
       fired together, and the Knicks logo broke through as the court lit up in orange.
+  - type: video
+    src: /projects/knicks/logo.mp4
+    poster: /projects/knicks/logo-poster.jpg
+    ar: 1.777778
+    alt: Sparks cut away the last of the concrete and the Knicks logo lights up in the middle of the jumbotron.
   - type: text
     content: >-
       Lasers, projection and arena lights were choreographed as one show, something we had wanted to
@@ -73,5 +73,6 @@ blocks:
       just before the drop.
   - type: image
     src: /projects/knicks/monolith.jpg
+    size: full
     alt: A frame of the animation, with three sparks cutting the Knicks logo out of the concrete.
 ---

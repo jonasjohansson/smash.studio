@@ -3,7 +3,6 @@ layout: base.njk
 section: work
 bodyClass: project-page
 fullscreen: true
-preload: /typeface/SMASH-VF.ttf # the hero's title is set in it
 pagination:
   data: projects
   size: 1
@@ -26,31 +25,33 @@ eleventyComputed:
    without end (feed.js); the
    "Next project" link is for pages without JavaScript. #}
 {% include "titles.njk" %}
-<article class="project" data-slug="{{ p.slug }}"{% if p.color %} data-color="{{ p.color }}" style="--project: {{ p.color }}"{% endif %}>
-  {# The project opens on its title, the page's full width, its letters cut
-     out of its hero picture (main.css; the picture itself shows whole among
-     the others below). main.js sets the SMASH typeface's width axis so the
-     capitals fill the line. #}
-  <header class="project-head{% if p.fill %} has-hero{% endif %}">
-    <h1 class="project-title"{% if p.fill %} style="--fill: url('{{ p.fill }}'){% if p.focus %}; --fill-at: {{ p.focus }}{% endif %}"{% endif %}>{% if p.fill %}<span>{{ p.title }}</span>{% else %}{{ p.title }}{% endif %}</h1>
+<article class="project" data-slug="{{ p.slug }}"{% if p.color %} data-color="{{ p.color }}" style="--project: {{ p.color }}"{% endif %}{% if p.ground %} data-ground="{{ p.ground }}"{% endif %}>
+  <header class="project-heading">
+    <h1 class="project-title">{{ p.title }}</h1>
+    <p class="project-meta">{% if p.place %}{{ p.place }}, {% endif %}{{ p.year }}</p>
   </header>
 
-  <p class="project-meta">
-    <span aria-hidden="true">{{ p.title }}</span>
-    <span>{% if p.place %}{{ p.place }}, {% endif %}{{ p.year }}</span>
-  </p>
-  {% if p.rows.lead %}
-  <div class="grid project-lead">
-    <div class="lead">
-      <div class="lead-text">{{ p.rows.lead.content | md | safe }}</div>
-    </div>
+  {% set hero = p.rows.hero %}
+  {% if hero %}
+  <div class="project-head" style="--focus: {{ p.focus or 'center' }}; --mobile-focus: {{ p.mobileFocus or p.focus or 'center' }}">
+    {% if hero.type == 'video' %}
+    <a class="cell-file" href="{{ hero.src }}" target="_blank" rel="noopener"><video data-src="{{ hero.src }}"{% if hero.poster %} poster="/{{ hero.poster }}"{% endif %} muted loop playsinline preload="none" aria-label="{{ hero.alt }}"></video></a>
+    {% else %}
+    {% set heroSizes = '(max-width: 720px) ' + ((hero.ar * 118) | round(0, 'ceil') if hero.ar * 118 > 100 else 100) + 'vw, 100vw' %}
+    <a class="cell-file" href="{% imageSrc hero.src, 2800, 'webp' %}" target="_blank" rel="noopener">{% image hero.src, hero.alt or p.title, heroSizes, "eager" %}</a>
+    {% endif %}
   </div>
   {% endif %}
 
-  {# The first row's pictures come at once (on a phone they can be the
-     largest thing on the first screen); the rest as they near. #}
-  {% for row in p.rows.rows %}{% set first = loop.first %}
-  <div class="row row-{{ row.kind }}{% if row.keeps %} row-keeps{% endif %} grid"{% if row.sum %} style="--sum: {{ row.sum }}; --n: {{ row.n }}"{% endif %}>
+  {% if p.rows.lead %}
+  <div class="grid project-lead">
+    <div class="lead">{{ p.rows.lead.content | md | safe }}</div>
+  </div>
+  {% endif %}
+
+  {% for row in p.rows.rows %}
+  <div class="row row-{{ row.kind }}{% if row.bleed %} row-bleed{% endif %}{% if row.keeps %} row-keeps{% endif %} grid"
+       {% if row.sum %}style="--sum: {{ row.sum }}; --n: {{ row.n }}"{% endif %}>
     {% for c in row.cells %}
     <div class="cell cell-{{ c.block.type }}" style="{% if c.vw %}--ar: {{ c.block.ar }}{% else %}--start: {{ c.start }}; --span: {{ c.span }}{% endif %}">
       {% if row.kind == 'credits' and c.block.type == 'text' %}
@@ -65,7 +66,7 @@ eleventyComputed:
       {% if c.block.type == 'video' %}
       <a class="cell-file" href="{{ c.block.src }}" target="_blank" rel="noopener"><video data-src="{{ c.block.src }}"{% if c.block.poster %} poster="/{{ c.block.poster }}"{% endif %} muted loop playsinline preload="none" aria-label="{{ c.block.alt }}" style="aspect-ratio: {{ c.block.ar }}"></video></a>
       {% else %}
-      <a class="cell-file" href="{% imageSrc c.block.src, 2800, 'webp' %}" target="_blank" rel="noopener">{% image c.block.src, c.block.alt, "(max-width: 720px) 100vw, " + ((c.vw or (c.span / 12 * 100)) | round) + "vw", ("eager" if first else "lazy") %}</a>
+      <a class="cell-file" href="{% imageSrc c.block.src, 2800, 'webp' %}" target="_blank" rel="noopener">{% image c.block.src, c.block.alt, "(max-width: 720px) 100vw, " + ((c.vw or (c.span / 12 * 100)) | round) + "vw", "lazy" %}</a>
       {% endif %}
       {% endif %}
     </div>

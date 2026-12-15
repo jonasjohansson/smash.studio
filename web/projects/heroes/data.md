@@ -72,6 +72,7 @@ blocks:
       facade of the Swedish History Museum, in a version with a part for Elie Wiesel.
   - type: image
     src: /projects/heroes/above.jpg
+    size: full
     alt: The synagogue seen from above at night, its facade covered in a black and white projection.
   - type: image
     src: /projects/heroes/portrait.jpg
@@ -87,12 +88,13 @@ blocks:
   - type: image
     src: /projects/heroes/hand.jpg
     alt: A hand of light reaches up through the window, with water rippling below it.
-  - type: image
-    src: /projects/heroes/03.jpg
-    alt: A render of the projection for the facade, two standing men under a tree of light around the rose window.
   - type: video
     src: /projects/heroes/01.mp4
     alt: From scanning architecture and figures to projecting the assembled imagery onto the Great Synagogue.
     ar: 0.5625
     poster: /projects/heroes/01-poster.jpg
+  - type: image
+    src: /projects/heroes/03.jpg
+    size: full
+    alt: A render of the projection for the facade, two standing men under a tree of light around the rose window.
 ---

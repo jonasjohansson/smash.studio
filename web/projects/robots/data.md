@@ -2,6 +2,7 @@
 title: "Become the Robots"
 date: 2025-03-03
 smash: true
+mobileFocus: "31% 50%"
 category: live-and-brand-experiences
 caption: "Interactive installation · Mobile World Congress, Barcelona"
 tags: []
@@ -28,6 +29,7 @@ blocks:
       copies every move they make.
   - type: video
     src: /projects/robots/moving.mp4
+    size: full
     poster: /projects/robots/moving-poster.jpg
     ar: 1.897233
     alt: "Visitors stretch, kick and wave in front of the screens, and each robot copies them, between close views of the robots."
@@ -57,22 +59,20 @@ blocks:
       and moved, and it moved with you, arms, legs and all: lift a knee, stretch, kick, wave. Beside
       it, the screen told you in Spanish what robots do in that field, from robot-assisted surgery
       to robots that defuse explosives from a safe distance.
+  - type: image
+    src: /projects/robots/assistance-arms.jpg
+    size: full
+    alt: "A man stretches up beside the screen in the booth, and the round-faced robot on it stretches with him."
   - type: text
     content: >-
       The movements were read live with skeleton tracking, so you only had to step up and move. It
       ran for the four days of the congress, 3 to 6 March 2025.
-  - type: image
-    src: /projects/robots/assistance-arms.jpg
-    alt: "A man stretches up beside the screen in the booth, and the round-faced robot on it stretches with him."
   - type: image
     src: /projects/robots/health-kick.jpg
     alt: "A man kicks a leg high beside the booth, and the tall robot on the screen lifts its leg with him."
   - type: image
     src: /projects/robots/health-screen.jpg
     alt: "Close to the screen, the tall robot with a screen for a face, over a line in Spanish about trousers that help people walk."
-  - type: image
-    src: /projects/robots/waving.jpg
-    alt: "A white robot with a round black face and glowing eyes waves a hand."
   - type: image
     src: /projects/robots/dancing.jpg
     alt: "A small square robot dances with its arms out."
@@ -82,4 +82,8 @@ blocks:
   - type: image
     src: /projects/robots/security.jpg
     alt: "A round white robot with a single camera lens for an eye, on thin legs, its arms out."
+  - type: image
+    src: /projects/robots/waving.jpg
+    size: full
+    alt: "A white robot with a round black face and glowing eyes waves a hand."
 ---

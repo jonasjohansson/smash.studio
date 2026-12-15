@@ -2,6 +2,9 @@
 title: "WOOD/S"
 date: 2025-01-01
 smash: true
+color: "#9ff3d1"
+ground: "#0b3027"
+mobileFocus: "61% 50%"
 category: museums-and-exhibitions
 caption: "Dome film · Wisdome, Tekniska museet, Stockholm"
 tags: []
@@ -41,6 +44,7 @@ blocks:
       exhibition, Skogen.
   - type: image
     src: /projects/woods/canopy.jpg
+    size: full
     alt: "An audience under the dome, looking up into a green forest canopy against a blue sky."
   - type: text
     content: >-
@@ -56,6 +60,7 @@ blocks:
     alt: "A ring of light stands on an airfield at dusk, with a plane and oil pumps behind it, over the audience."
   - type: video
     src: /projects/woods/pines-dissolve.mp4
+    size: full
     poster: /projects/woods/pines-dissolve-poster.jpg
     ar: 1.777778
     alt: "A pine forest in low sun surrounds the audience, then trees and a forest machine turn into lines of blue light."
@@ -70,6 +75,7 @@ blocks:
     alt: "A still lake with the sun low behind the trees on the far shore, across the dome above the audience."
   - type: video
     src: /projects/woods/lake-shore.mp4
+    size: full
     poster: /projects/woods/lake-shore-poster.jpg
     ar: 1.777778
     alt: "Sun and clouds over a calm lake, reflected in the water, as the audience watches from their seats."

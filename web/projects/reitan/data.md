@@ -2,6 +2,7 @@
 title: Reitan
 date: 2026-09-11
 smash: true
+mobileFocus: "48% 50%"
 category: live-and-brand-experiences
 caption: "Event projection · Artbox, Artipelag, Värmdö"
 tags: []
@@ -45,7 +46,6 @@ blocks:
     src: /projects/reitan/walls.mp4
     poster: /projects/reitan/walls-poster.jpg
     ar: 1.975309
-    size: full
     alt: The pictures for two of the walls, one above the other. A Pressbyrån counter on top and a 7-Eleven below, with lines of pink light moving through both.
   - type: image
     src: /projects/reitan/bakery.jpg
@@ -57,14 +57,20 @@ blocks:
     alt: Guests at a table seen from behind, with a giant fridge of drinks on the wall in front of them.
   - type: video
     src: /projects/reitan/fridge.mp4
+    size: full
     poster: /projects/reitan/fridge-poster.jpg
     ar: 3.950617
-    size: full
     alt: The picture moves in on a long yellow fridge until the bottles fill the wall, and a line of light sweeps across them.
   - type: image
     src: /projects/reitan/last-song.jpg
     size: full
     alt: A singer on the stage in the middle of the hall, with yellow, orange and purple light flowing down the walls.
+  - type: text
+    content: >-
+      The guests sat at tables around a stage in the middle, with the shops on all four walls. When someone spoke about drinks, the room moved up to the drinks
+      fridge; when the talk turned to bread, it went to the bakery. Lines of light in the colour of
+      the act ran along the shelves, the year's supplier awards were handed out in gold, and while
+      dinner was served between the acts, the walls held a quiet view of the shop.
   - type: image
     src: /projects/reitan/green-song.jpg
     size: half-left
@@ -73,16 +79,6 @@ blocks:
     src: /projects/reitan/green.jpg
     size: half-right
     alt: Guests at a table in the dark, with the 7-Eleven fridge and sign glowing green on the walls.
-  - type: image
-    src: /projects/reitan/shelves-colours.jpg
-    size: full
-    alt: A frame for one wall in the last act, a snack shelf, a fruit stand and a long drinks fridge, with lines of pink, yellow and turquoise light running through them.
-  - type: text
-    content: >-
-      The guests sat at tables around a stage in the middle, with the shops on all four walls. When someone spoke about drinks, the room moved up to the drinks
-      fridge; when the talk turned to bread, it went to the bakery. Lines of light in the colour of
-      the act ran along the shelves, the year's supplier awards were handed out in gold, and while
-      dinner was served between the acts, the walls held a quiet view of the shop.
   - type: text
     content: >-
       The shops are real. We scanned a Pressbyrån and a 7-Eleven in 3D in June, lit them again in
@@ -93,4 +89,8 @@ blocks:
     poster: /projects/reitan/scan-poster.jpg
     ar: 2.073434
     alt: The 3D scan of a 7-Eleven counter turns slowly against a grey background.
+  - type: image
+    src: /projects/reitan/shelves-colours.jpg
+    size: full
+    alt: A frame for one wall in the last act, a snack shelf, a fruit stand and a long drinks fridge, with lines of pink, yellow and turquoise light running through them.
 ---

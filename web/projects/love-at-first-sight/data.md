@@ -2,6 +2,9 @@
 title: "Love at First Sight"
 date: 2024-12-07
 smash: true
+color: "#eee0cc"
+ground: "#1b2533"
+mobileFocus: "47% 50%"
 category: [immersive-architecture, originals]
 caption: "Projection mapping · Royal Academy of Fine Arts, Stockholm"
 tags: []
@@ -47,9 +50,6 @@ blocks:
       and shown from 7 to 15 December 2024 on the Royal Academy of Fine Arts, in the palace on
       Fredsgatan that has been its home since 1780. It covered the three walls around the steps,
       and could be seen from across the water.
-  - type: image
-    src: /projects/love-at-first-sight/crowd.jpg
-    alt: "A crowd gathers on the pavement beside the Academy, its facade covered in projected white stone and figures."
   - type: text
     content: >-
       What web of coincidences brings us to where we are today? We built the piece on the poem of
@@ -57,8 +57,12 @@ blocks:
       two people are sure a sudden passion brought them together, unaware that chance had been
       playing with them for years. For us the question was personal: Veronica and Ash, who run
       SMASH, first met on these steps twelve years earlier.
+  - type: image
+    src: /projects/love-at-first-sight/crowd.jpg
+    alt: "A crowd gathers on the pavement beside the Academy, its facade covered in projected white stone and figures."
   - type: video
     src: /projects/love-at-first-sight/crowd.mp4
+    size: full
     poster: /projects/love-at-first-sight/crowd-poster.jpg
     ar: 1.777778
     alt: "People in winter coats stand in front of the facade while small orange figures appear in its windows."
@@ -71,6 +75,7 @@ blocks:
       child in a red snowsuit watches with a woman crouched beside her.
   - type: image
     src: /projects/love-at-first-sight/stairs.jpg
+    size: full
     alt: "Seen from the side, white staircases drawn over the facade climb between the windows of the Academy."
   - type: text
     content: >-
@@ -83,11 +88,6 @@ blocks:
   - type: image
     src: /projects/love-at-first-sight/portal.jpg
     alt: "At the top of the steps, the Academy's doorway framed in glowing orange, with fiery shapes on the walls either side."
-  - type: video
-    src: /projects/love-at-first-sight/faces.mp4
-    poster: /projects/love-at-first-sight/faces-poster.jpg
-    ar: 1.777778
-    alt: "A group of people stand close together in the dark, looking up at the projection."
   - type: image
     src: /projects/love-at-first-sight/child.jpg
     alt: "A child in a red snowsuit and a woman crouching beside her look up at the facade."
@@ -116,5 +116,12 @@ blocks:
     size: half-right
   - type: image
     src: /projects/love-at-first-sight/team.jpg
+    size: full
     alt: "Three people from the studio stand smiling in front of the projection."
+  - type: video
+    src: /projects/love-at-first-sight/faces.mp4
+    size: full
+    poster: /projects/love-at-first-sight/faces-poster.jpg
+    ar: 1.777778
+    alt: "A group of people stand close together in the dark, looking up at the projection."
 ---

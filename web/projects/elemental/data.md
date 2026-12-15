@@ -2,6 +2,7 @@
 title: Elemental
 date: 2026-09-12
 smash: true
+mobileFocus: "53% 50%"
 category: live-and-brand-experiences
 caption: "Projection dinner · LUMA Projection Arts Festival, Binghamton"
 tags: []
@@ -72,9 +73,11 @@ blocks:
     alt: Dark blue clouds move over the table and lightning flashes in purple under the glasses and on the plates.
   - type: image
     src: /projects/elemental/dessert.jpg
+    size: full
     alt: A white pavlova with cotton candy on top stands on a table of deep blue clouds.
   - type: video
     src: /projects/elemental/eclipse.mp4
+    size: full
     poster: /projects/elemental/eclipse-poster.jpg
     ar: 1.777778
     alt: A burning sun in the middle of the table sends out sparks among the stars, and galaxies turn on the plates.

@@ -34,8 +34,8 @@
   --tile: #31231a; /* a picture's place while it loads */
   --over: var(--accent); /* words over a picture: the accent, SMASH yellow on a light ground (main.js) */
   --accent: #f7be04; /* SMASH yellow, back (Jonas, 2026-12-06); the soft warm white tried in its place, #ece5d8, is a palette in the colour tester */
-  --page: #1a110b; /* a project's page, darker than the landing's brown (the colour tester can set it, colours.js) */
-  --page-tint: 6%; /* how much of the project's own colour it takes */
+  --page: #101016; /* neutral base for projects without a chosen background */
+  --page-tint: 32%; /* how much of the project's own colour it takes */
   --on-accent: #111; /* type on the accent */
   --hero-pad: var(--margin); /* round a hero, as round the mark on the landing */
   --radius: 6px; /* a card's corners: the offerings, the projects' thumbnails */
@@ -124,6 +124,7 @@ body::after {
   opacity: var(--grain-ground, 0.14);
   animation: grain 0.6s steps(1) infinite;
 }
+.project-page::after, .category-page::after { opacity: calc(var(--grain-ground, 0.14) * 0.65); }
 .home:not(.is-reading)::after { opacity: var(--grain, 0.08); }
 @keyframes grain {
   0% { transform: translate(0, 0); }
@@ -163,24 +164,33 @@ body::after {
 
 .home { height: 100svh; overflow: hidden; background: var(--black); color: #fff; }
 .home .site-header { display: none; }
-/* The mark floats over the work and opens the project index. */
+/* Both ways into and out of the index use the same size of mark. */
 :is(.project-page, .category-page) .site-header { display: none; }
+.index-logo, .index-home {
+  width: var(--logo-w);
+  min-height: 44px;
+  color: var(--accent);
+}
+.index-logo svg, .index-home svg { display: block; width: 100%; height: auto; }
+.index-home { position: relative; flex: none; display: flex; align-items: center; }
 .index-logo {
   position: fixed;
   top: var(--logo-top);
   right: max(var(--margin), env(safe-area-inset-right));
   z-index: 32;
-  width: var(--logo-w);
-  min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent);
   cursor: pointer;
 }
-.index-logo svg { display: block; width: 100%; height: auto; }
+.project-page .index-logo:not(.over-contact) svg { filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.48)); }
+.index-logo.over-copy:not(:focus-visible):not(:active) svg { opacity: 0.2; }
+@media (hover: hover) {
+  .index-logo.over-copy:not(:focus-visible):not(:active):hover svg { opacity: 1; }
+}
 .index-logo.over-contact { color: var(--ground); }
-.index-logo:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+:is(.index-logo, .index-home):focus-visible { outline: none; }
+:is(.index-logo, .index-home):focus-visible svg { color: white; }
 
 .stage { position: fixed; inset: 0; display: block; }
 .landed-logo {
@@ -534,6 +544,21 @@ html::-webkit-scrollbar { display: none; }
 .tile .label { margin: 0; overflow: hidden; font-size: clamp(10px, 0.8vw, 12px); line-height: 1.2; white-space: nowrap; text-overflow: ellipsis; }
 .tile-title { font: 400 clamp(32px, 3.4vw, 60px) / 0.92 var(--display); text-transform: uppercase; color: var(--over); }
 .category-projects .tile-media { position: relative; aspect-ratio: 1; border-radius: var(--radius); }
+/* A single wide opening, followed by rows of two or three. */
+.category-projects .tile-feature { grid-column: 1 / -1; }
+.tile-feature .tile-text { padding: clamp(18px, 2.4vw, 48px); gap: 0.75vw; }
+.tile-feature .tile-title { font-size: clamp(48px, 6.6vw, 134px); text-wrap: balance; }
+.tile-feature .label { font-size: clamp(12px, 1.1vw, 18px); }
+@media (min-width: 721px) {
+  .category-projects .tile-feature .tile-media { aspect-ratio: 2.2; }
+  .tile-feature[href="/to-those-who-wait/"] img { object-position: center bottom; }
+  .category-projects .tile-wide { grid-column: span 6; }
+  .category-projects .tile-wide .tile-media { aspect-ratio: 1.5; }
+}
+@media (max-width: 720px) {
+  .category-projects .tile-feature .tile-media { aspect-ratio: 1; }
+  .tile-feature[href="/dome-conductor/"] img { object-position: 8% center; }
+}
 /* A card's first film, over its picture while the pointer is on it (main.js). */
 .tile-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.4s; pointer-events: none; }
 .tile.is-moving .tile-video { opacity: 1; }
@@ -558,68 +583,63 @@ html::-webkit-scrollbar { display: none; }
 
 /* ---- project page ------------------------------------------------------- */
 
-/* Projects are shown on the brown, with light text (--ground). */
-.project-page, .about { --bg: var(--ground); }
-/* Tinted a little with the colour of the project being read (its data.md's,
-   or its cover's), which main.js sets as --tint while the feed scrolls; the
-   change comes slowly, so it is felt more than seen. */
-.project-page { --bg: color-mix(in oklab, var(--page) calc(100% - var(--page-tint)), var(--tint, var(--page))); } /* darker than the landing's brown, and only a breath of the tint, so the title's picture stands out */
-.project-page, .project-page .project { transition: background-color 1.6s var(--ease); }
-
-/* Every project on the same ground, a line between each (they follow one
-   another without end, feed.js). flow-root keeps a first child's margin on
-   the ground (a project may start with its text). */
-.project { display: flow-root; background: var(--bg); padding-bottom: calc(var(--row-gap) * 2); } /* to the next project as much air as round a text */
-
-/* A project opens on its hero picture, its title in the titles' capitals. */
+/* The title and location introduce the project before the opening photograph. */
+.about { --bg: var(--ground); }
+.project-page {
+  --shade: var(--tint, var(--ground));
+  --adjacent-shade: var(--adjacent-tint, var(--ground));
+  --bg: var(--project-ground, color-mix(in oklab, var(--page), var(--shade) var(--page-tint)));
+  --adjacent-bg: var(--adjacent-ground, color-mix(in oklab, var(--page), var(--adjacent-shade) var(--page-tint)));
+}
+.project {
+  display: flow-root;
+  padding-bottom: var(--row-gap);
+  --accent: var(--project, #f7be04);
+}
+/* The next title starts a new project. Leave standalone openings unruled. */
+.project + .project::before {
+  content: "";
+  display: block;
+  margin-inline: var(--margin);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
+}
+@supports (color: oklch(from red l c h)) {
+  /* Match the photograph's hue without letting a pale cover wash out the text. */
+  .project-page {
+    --shade: oklch(from var(--tint, var(--ground)) 0.54 min(calc(2 * c), 0.18) h);
+    --adjacent-shade: oklch(from var(--adjacent-tint, var(--ground)) 0.54 min(calc(2 * c), 0.18) h);
+  }
+  .project { --accent: oklch(from var(--project, #f7be04) max(l, 0.80) min(c, 0.18) h); }
+  .project-page .index-logo:not(.over-contact) { color: oklch(from var(--tint, #f7be04) max(l, 0.80) min(c, 0.18) h); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .project-page { background-color: color-mix(in oklab, var(--bg), var(--adjacent-bg) var(--blend, 0%)); }
+  .project-page .index-logo { transition: color 0.8s ease-in-out; }
+}
 .project-head { position: relative; }
-.project-head:not(.has-hero) { padding: clamp(48px, 8vw, 128px) var(--margin) clamp(24px, 3vw, 48px); }
-.project-meta { display: flex; flex-wrap: wrap; gap: 0.25em 1.25em; padding: max(14px, var(--margin)) var(--margin) 0; font: 400 clamp(16px, 1.4vw, 23px) / 1.2 var(--font); }
-.project-meta span:first-child { color: var(--accent); }
-@media (max-width: 720px) { .project-meta { flex-direction: column; } }
-.project-title { margin: 0; font: 400 clamp(48px, 7.4vw, 124px) / 0.92 var(--display); text-transform: uppercase; }
-.has-hero { position: relative; padding: var(--hero-pad) var(--hero-pad) 0; }
-.project { --hero-pad: 0px; } /* a project's hero edge to edge; an offering's keeps the margin round its mark */
-/* A project opens on its title, the page's full width, its capitals cut out
-   of its hero picture: the picture shows through the letters only, on the
-   ground (as the work shows through the mark on the landing), and whole
-   among the pictures below. In the SMASH typeface, heavy, a
-   block cut by slots as the mark is, its capitals one height on every page
-   (0.7 of the size set here): main.js brings the size up (--fit) until they
-   fill the line and holds them to that height with the typeface's height
-   axis (--hght), the width axis (--wdth) only where that runs out. Never
-   spaced out: that would undo the typeface's joined forms. Its capitals at
-   the top of its box; wide air over it, so a new project reads as one, less under. */
-.project-page .has-hero { display: flex; flex-direction: column; }
-.has-hero .project-title { --title-pad: var(--margin); padding: var(--title-pad) var(--margin) 0; font: 400 calc(clamp(150px, 57.14svh, 740px) * var(--fit, 1)) / 0.9 "SMASH", var(--display); font-variation-settings: "wght" 720, "wdth" var(--wdth, 100), "HGHT" var(--hght, 471); text-align: left; text-transform: uppercase; white-space: nowrap; }
-/* Placed and as tall as an offering's picture through the mark: from the
-   page's margin at the top, its capitals 40svh (0.7 of the size above). In
-   the feed, a project after another has wide air over its title still. */
-main > .project ~ .project .has-hero .project-title { --title-pad: calc(var(--row-gap) * 2); } /* as far under the rule as the credits stand over it */
-/* The box is the title's one line, 0.9 em, its baseline at the foot in every
-   browser (the typeface's ascent and descent never vary). The capitals,
-   0.7 em at HGHT 471 and shorter or taller with it, are moved, the letters
-   alone, to the box's top, and the space under the title follows them; the
-   box itself never moves, so it never reaches up over the project before it
-   (a negative margin once pulled a low, wide title over the credits above it
-   on a large screen: Jonas's friend's PC, 2026-12-06). Not text-box trimming:
-   Chrome on a Mac cuts the box to the capitals at HGHT 471 whatever HGHT is,
-   Chrome on Windows to the capitals as set, so a move made for the one threw
-   a low title's letters up over the credits above it on the other (Jonas's
-   PC, 2026-12-07). */
-.has-hero .project-title { margin-bottom: calc(0.7em * var(--hght, 471) / 471 - 0.9em); }
-/* The letters' line reaches up past them, unseen, over the project before in
-   the feed (on a low, wide title by nearly half the size): never in the way
-   of a click on its credits' links (2026-12-07). */
-.has-hero .project-title span { position: relative; top: calc(0.7em * var(--hght, 471) / 471 - 0.9em); pointer-events: none; }
-/* A new project in the feed begins under a rule, with air on both sides. */
-main > .project ~ .project { position: relative; }
-main > .project ~ .project::before { content: ""; position: absolute; top: 0; left: var(--margin); right: var(--margin); border-top: 2px solid color-mix(in oklab, var(--ink) 28%, transparent); }
-/* The title's capitals show the hero picture through them, unaltered. */
-.has-hero .project-title span { display: inline-block; margin-left: calc(var(--wdth, 100) * -0.00009em); /* the first letter's side bearing (9 units in 1000 at wdth 100), so its edge meets the text's */ color: transparent; background: var(--fill) var(--fill-at, center) / cover no-repeat; -webkit-background-clip: text; background-clip: text; } /* the picture as it is, nothing lifted or faded (Jonas, 2026-12-06): the darker ground below does the work */
-/* The hero runs edge to edge; everything under it keeps the page's margin,
-   pictures on their own, two to a row and beside text alike, with the same
-   width again between them (the gutter is the margin). */
+.has-hero { padding: var(--hero-pad) var(--hero-pad) 0; }
+.project > .project-head :is(img, video) {
+  height: min(72svh, 65vw);
+  object-fit: cover;
+  object-position: var(--focus, center);
+}
+.project-heading { padding: clamp(24px, 2.6vw, 48px) var(--margin); }
+.project + .project > .project-heading { padding-top: var(--row-gap); }
+.project-title {
+  margin-right: calc(var(--logo-w) + 2 * var(--gutter));
+  color: var(--accent);
+  font: 400 clamp(58px, 7.7vw, 160px) / 0.9 var(--display);
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.project-meta { margin-top: clamp(12px, 1.15vw, 22px); font: 400 clamp(16px, 1.4vw, 23px) / 1.2 var(--font); text-wrap: balance; }
+@media (max-width: 720px) {
+  .project > .project-head :is(img, video) { height: min(54svh, 118vw); object-position: var(--mobile-focus); }
+  /* Keep the whole projected name and the diver in the same frame. */
+  .project[data-slug="ocean-labs"] > .project-head img { height: min(54svh, 76vw); }
+  .project-title { font-size: clamp(52px, 14vw, 82px); }
+}
 .project-hero { position: relative; margin: 0; }
 .row-full, .row-group { padding-inline: var(--margin); }
 /* Half the screen, so the introduction shows under it; the SMASH mark (an
@@ -627,110 +647,69 @@ main > .project ~ .project::before { content: ""; position: absolute; top: 0; le
 .project-hero img, .project-hero video { height: 50svh; object-fit: cover; }
 [data-mark] { -webkit-mask: url("/brand/smash-mask.svg") center / 100% 100% no-repeat; mask: url("/brand/smash-mask.svg") center / 100% 100% no-repeat; }
 
-/* After the hero, the project introduced in large words; each further text a
-   section of its own, over the pictures that follow it. The texts stand in the
-   middle of the page, narrow, set flush left. */
-.project-lead { margin-top: var(--row-gap); }
+/* The introduction below the photograph shares the left edge of the story. */
 .lead { grid-column: 3 / span 8; font: 400 clamp(27px, 3.6vw, 48px) / 1.12 var(--serif); } /* capped on large screens */
-/* On a project's page, the words flush with the left margin, as an
-   offering's introduction is. */
-.project .lead { grid-column: 1 / span 8; }
-/* On a large screen the text grows no wider than one picture of a row of two
-   (half the page, less half a gutter), however wide the screen (Jonas,
-   2026-12-06): the type has stopped growing there, so the lines would run on. */
-@media (min-width: 1600px) {
-  .project :is(.lead, .cell-text) { max-width: calc((100vw - 2 * var(--margin) - var(--gutter)) / 2); }
-}
+.project .lead { grid-column: 1 / span 9; max-width: 54ch; font-size: clamp(27px, 2.6vw, 46px); line-height: 1.14; text-wrap: pretty; }
 /* A small line in capitals over a text, as on gentilhomme.com. */
 .label { margin: 0 0 clamp(14px, 1.7vw, 26px); font: 400 clamp(11px, 1.04vw, 15px) / 1 var(--font); text-transform: uppercase; }
 .lead p + p { margin-top: 0.8em; }
 
 .row { margin-top: var(--row-gap); align-items: end; }
-/* On a project's page, texts and pictures closer: as far apart as on
-   jonasjohansson.se, where it reads as one story. */
-.project { --row-gap: clamp(40px, 5vw, 80px); }
-.row-media { align-items: start; }
-/* Pictures side by side share the row in proportion to their shapes, so
-   they stand the same height, uncropped (as on jonasjohansson.se). */
+/* Project stories */
+.project {
+  --row-gap: clamp(36px, 5.8vw, 104px);
+  --prose: clamp(22px, 2.2vw, 36px);
+  --link: var(--link-fixed, var(--accent));
+}
+.project-lead { padding-block: clamp(24px, 3vw, 54px); }
+.project-lead + .row { margin-top: 0; }
 .row-group { display: flex; gap: var(--gutter); align-items: flex-start; }
 .row-group > .cell { flex: var(--ar) 1 0; min-width: 0; }
-/* Pictures follow pictures closely; text keeps its air. */
-:is(.project-head, .row-full, .row-group) + :is(.row-full, .row-group) { margin-top: var(--gutter); }
-.cell-text .prose { max-width: 42ch; }
-.prose p + p { margin-top: 1em; }
-.prose a, .credits a, .lead a { text-decoration: underline var(--accent) 2px; text-underline-offset: 0.2em; }
-/* In a project, its links take its own colour (its picture's, data.md
-   color), lifted to read on the dark ground (Jonas, 2026-12-06). */
-.project { --link: var(--link-fixed, oklch(from var(--project, var(--accent)) max(l, 0.78) max(c, 0.11) h)); } /* one colour for every project's links when the colour tester sets it */
-.project :is(.prose, .lead, .credits-list) a { color: var(--link); text-decoration-color: var(--link); }
-.project { --prose: clamp(23px, 2.7vw, 36px); } /* capped on large screens */
-.row-section .prose, .row-split .prose { max-width: none; font: 400 var(--prose) / 1.16 var(--serif); }
-/* Where a text comes, the page opens up: twice the air before it and after
-   it, so the story reads in chapters between the runs of pictures. */
-.project :is(.row-section, .row-split),
-.project :is(.row-section, .row-split) + .row { margin-top: calc(var(--row-gap) * 2); }
-/* Texts one after another read as one, a paragraph's space apart, the
-   introduction and the text after it too. */
-.project .row-section + .row-section, .project .project-lead + .row-section { margin-top: var(--prose); }
-/* Keep the opening photograph close to the introduction. */
-.project .project-lead { margin-top: clamp(24px, 2.6vw, 48px); }
-.project .project-lead + .row { margin-top: clamp(32px, 4vw, 72px); }
-.project .project-lead + .row.row-section { margin-top: var(--prose); } /* the words after it read on from it */
-/* A text beside a picture is one of the pictures' rows: as far from the
-   pictures before and after it as they are from each other (Jonas, 2026-12-06). */
-.project :is(.row-full, .row-group) + .row-split,
-.project .row-split + :is(.row-full, .row-group) { margin-top: var(--gutter); }
-/* And a text beside a picture after a text reads on from it, a paragraph's
-   space down, as texts one after another do. */
-.project :is(.row-section, .project-lead) + .row-split { margin-top: var(--prose); }
-/* A text beside a picture of its own (compose.js), level with its top, in the
-   next column, held off the picture by a little air of its own. */
-.row-split { align-items: start; }
-/* The air only on the side that faces the picture, so a text on the left
-   stands at the margin, in line with the texts above it. */
-.row-split .cell-text:first-child { padding-right: clamp(16px, 3vw, 56px); }
-.row-split .cell-text:last-child { padding-left: clamp(16px, 3vw, 56px); }
-/* No row of pictures taller than the screen: side by side, or one alone, it
-   narrows, flush with the left margin as the texts are, until its height fits (--sum, the pictures' proportions
-   added up, and --n of them, from compose.js). Tall portraits stay viewable. */
-@media (min-width: 721px) {
-  .project :is(.row-group, .row-full)[style*="--sum"] { max-width: calc(var(--sum) * 86svh + (var(--n) - 1) * var(--gutter) + 2 * var(--margin)); margin-inline: 0 auto; }
-}
-/* A project's pictures and films slightly rounded, as its cards. */
-.project .cell :is(img, video) { border-radius: var(--radius); }
+/* Consecutive picture rows share the same gutter across and down. */
+.project :is(.project-head, .row-full, .row-group) + :is(.row-full, .row-group) { margin-top: var(--gutter); }
+.row-bleed { padding-inline: 0; }
 .cell-file { display: block; }
 
-/* The credits, closing a project after its pictures: who made it, at the
-   size and in the face of its words, quieter in colour; the names linked
-   where they are. As far off the pictures as any text. */
-.credits { margin: 0; padding: 0; list-style: none; font: 400 var(--prose) / 1.16 var(--serif); color: var(--muted); }
+.project .prose { font: 400 var(--prose) / 1.22 var(--serif); text-wrap: pretty; overflow-wrap: anywhere; }
+.prose p + p { margin-top: 1em; }
+.project .row-section { row-gap: var(--prose); }
+.project .row-section .prose { max-width: 54ch; }
+.prose a, .credits a, .lead a { text-decoration: underline var(--accent) 2px; text-underline-offset: 0.2em; }
+.project :is(.prose, .lead, .credits-list) a { color: var(--link); text-decoration-color: var(--link); }
+
+@media (min-width: 721px) {
+  /* Portraits fit in one view, alone or in a group. */
+  .project :is(.row-group, .row-full)[style*="--sum"] {
+    max-width: calc(var(--sum) * 86svh + (var(--n) - 1) * var(--gutter) + 2 * var(--margin));
+    margin-inline: auto;
+  }
+}
+@media (max-width: 720px) {
+  .project { --margin: clamp(14px, 4vw, 24px); }
+}
+
+/* Keep credits closer to the closing photograph than to the next project. */
+.project .row-credits, .project .project-credits {
+  margin-top: calc(var(--row-gap) / 2);
+  font: 400 clamp(16px, 1.32vw, 22px) / 1.35 var(--font);
+}
+.credits { margin: 0; padding: 0; list-style: none; color: var(--muted); }
 .credits p + p, .credits li + li { margin-top: 0.6em; }
 .credits a { color: var(--ink); }
-/* The credits, a line a role (project.njk): the role muted, the names in the
-   ink, in two columns that line up down the list; one under the other on a phone. */
-.credits-list { grid-column: 1 / span 8; display: grid; grid-template-columns: fit-content(40%) minmax(0, 1fr); overflow-wrap: anywhere; gap: 0.45em clamp(20px, 3vw, 56px); margin: 0; font: 400 var(--prose) / 1.2 var(--serif); }
+.credits-list {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  gap: 0.45em clamp(18px, 3vw, 56px);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
 .credit { display: contents; }
-.credit dt { color: var(--muted); }
-.credit dd { margin: 0; color: var(--ink); }
-/* A line a role: the list takes the page's width, so several names stay on
-   one line, never broken onto a second just for being a second name; a line
-   too long for the page wraps rather than running off it (Jonas, 2026-12-06). */
-@media (min-width: 721px) {
-  .credits-list { grid-column: 1 / -1; }
-}
-.credit dd a { text-decoration: underline var(--accent) 2px; text-underline-offset: 0.2em; }
-@media (max-width: 720px) {
-  .credits-list { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .credit dd { margin-bottom: 0.7em; }
-}
-.project .row-credits { margin-top: calc(var(--row-gap) * 2); }
-/* The credits as far under the last picture as over the rule that ends the
-   project (its padding-bottom), so they sit evenly between the two (Jonas, 2026-12-06). */
-.project > .project-credits { margin-top: calc(var(--row-gap) * 2); }
-.project .row-section + .row-credits { margin-top: var(--prose); } /* with no pictures, they read on from the words */
-.project .row-credits + .row { margin-top: calc(var(--row-gap) * 2); }
+.credit dt { color: color-mix(in srgb, var(--ink) 70%, transparent); }
+.credit dd { margin: 0; }
+.credit dd a { text-decoration: underline 1px; text-underline-offset: 0.18em; }
 
-/* The index (index.njk): every project at once, by offering, over the page,
+/* The index (index.njk): every project at once, over the page,
    which holds still under it. */
 html:has(.index-sheet[open]) { overflow: hidden; }
 .index-sheet { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: var(--margin); border: 0; background: color-mix(in oklab, var(--ground) 94%, transparent); color: var(--ink); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
@@ -768,8 +747,6 @@ html:has(.index-sheet[open]) { overflow: hidden; }
 .index-search:focus { border-color: var(--accent); }
 .index-search::-webkit-search-cancel-button { -webkit-appearance: none; }
 .index-sheet > .index-cards { margin-top: var(--gutter); }
-.index-home { flex: none; display: flex; align-items: center; height: var(--ctl); color: var(--accent); } /* the SMASH logo alone, no box, as tall as the search beside it (Jonas, 2026-12-06) */
-.index-home svg { display: block; height: 100%; width: auto; }
 .index-results { display: flex; align-items: center; gap: 1em; font-size: clamp(16px, 1.3vw, 20px); }
 .index-results button { padding: 0; min-height: 42px; border: none; color: var(--accent); background: none; text-decoration: underline; text-underline-offset: 0.2em; font: inherit; cursor: pointer; }
 
@@ -792,7 +769,6 @@ html:has(.index-sheet[open]) { overflow: hidden; }
   .contact { grid-column: 11 / span 2; }
   [style*="--span"], .cell, .tile { grid-column: 1 / -1; }
   .row-media .cell + .cell { margin-top: var(--gutter); }
-  .row-split .cell + .cell { margin-top: 28px; }
   /* Two stack; three or four stay side by side. */
   .row-group:not(.row-keeps) { flex-direction: column; }
   .row-group:not(.row-keeps) > .cell { flex: none; width: 100%; }
@@ -802,7 +778,7 @@ html:has(.index-sheet[open]) { overflow: hidden; }
   .f-top { display: none; }
   .page-title, .project-title, .lead, .about-head, .about-text { grid-column: 1 / -1; }
   .project .lead, .offering .lead { grid-column: 1 / -1; }
-  .row-section .prose, .row-split .prose { line-height: 1.26; }
+  .project .prose { line-height: 1.26; }
   .cta-title { grid-column: 1 / -1; }
   .cta-mail { font-size: 7.4vw; }
   .row.pillars { flex-direction: column; }

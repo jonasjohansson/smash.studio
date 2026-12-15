@@ -13,7 +13,7 @@
   {# Finding a project: words alone (its name, a client, a place, a year, a
      name from its credits; no dropdowns: Jonas, 2026-12-06), held at the top
      while the cards scroll, Home and the × beside it (main.js filters).
-     Every card in one run, offering after offering, no headings. #}
+     Every project once, with the selected ten first. #}
   <div class="index-filter">
     {# The way home, to the studio settled under the logo (no dive again). #}
     <a class="index-home" href="/#studio" aria-label="Home">{% include "logo.svg" %}</a>
@@ -25,9 +25,6 @@
     <button type="button">Clear search</button>
   </div>
   <div class="index-cards">
-    {# Once each, under the first of its offerings (eleventy.config.js, home). #}
-    {% for c in categories %}{% for p in c.projects %}{% if p.home %}{{ indexCard(p, c.slug) }}{% endif %}{% endfor %}{% endfor %}
-    {# The work in none of the offerings (eleventy.config.js, more). #}
-    {% for p in more %}{{ indexCard(p, 'more') }}{% endfor %}
+    {% for p in categories | projectIndex(more) %}{{ indexCard(p, p.offering) }}{% endfor %}
   </div>
 </dialog>

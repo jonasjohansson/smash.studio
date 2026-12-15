@@ -102,12 +102,6 @@ async function cardOf({ slug, title, caption, place, city, year, thumb, preview,
   };
 }
 
-/** The picture a project's title is filled with: its hero's. */
-async function heroFill(p) {
-  const src = heroSrc(p);
-  return src ? imageSrc(src, 2000, 'webp') : null;
-}
-
 export default function (config) {
   config.addPassthroughCopy({ 'src/css': 'css', 'src/fonts': 'fonts', 'src/js': 'js', 'src/CNAME': 'CNAME', 'src/brand': 'brand', 'src/reel': 'reel', 'src/clients': 'clients', 'src/typeface': 'typeface' });
   // The typography round (its page and the type tester) only on our own machines: its fonts are licensed to the
@@ -144,6 +138,18 @@ export default function (config) {
     }).join('');
   });
 
+  // Introduce all five offerings before continuing in their usual order.
+  // Sort just the index, leaving the landing, offerings and feed independent.
+  const picks = new Map([
+    'to-those-who-wait', 'dome-conductor', 'elemental', 'vi-kommer-i-fred', 'matilda',
+    'love-at-first-sight', 'forest', 'jagad', 'butterflies', 'ocean-labs',
+  ].map((slug, i) => [slug, i]));
+  config.addFilter('projectIndex', (categories, more) => {
+    const cards = categories.flatMap((c) => c.projects.filter((p) => p.home).map((p) => ({ ...p, offering: c.slug })));
+    cards.push(...more.map((p) => ({ ...p, offering: 'more' })));
+    const rank = (p) => picks.get(p.slug) ?? picks.size;
+    return cards.sort((a, b) => rank(a) - rank(b));
+  });
   config.addFilter('md', (text) => external(md.render(text || '')));
   config.addFilter('mdInline', (text) => external(md.renderInline(text || '')));
   config.addFilter('year', (date) => new Date(date).getFullYear());
@@ -182,9 +188,6 @@ export default function (config) {
       const next = round[1] ?? null;
       return {
         ...p, tile: index[i], round: round.map(({ slug, title, category }) => ({ slug, title, category, ...thumbs[slug] })), next,
-        // The hero's picture (a film's poster frame), large, to fill the
-        // letters of the title (project.njk).
-        fill: await heroFill(p),
         icon: thumbs[p.slug].icon,
         // Shared: its card picture with its name over it (og.js), and what
         // kind of work it is and where, then its introduction.
@@ -194,14 +197,12 @@ export default function (config) {
       };
     }));
   });
-  // The landing's slideshow: each project's hero picture, the one its page
-  // opens on (Jonas, 2026-12-06: not every picture), at three sizes, for the
-  // screen's real pixels (main.js, landing.njk).
+  // One picture per project, independent of changes to its page opening.
   config.addGlobalData('frames', async () => {
     const projects = await readProjects('projects');
     const frames = [];
     for (const p of projects.filter((q) => !q.unlisted)) {
-      const src = heroSrc(p);
+      const src = p.landing?.src ?? heroSrc(p);
       if (!src) continue;
       frames.push({
         slug: p.slug,
@@ -219,7 +220,7 @@ export default function (config) {
     // Shared, the landing (and any page without a picture of its own) shows
     // this picture through the mark, as the landing opens.
     // Its hero, as the landing's one picture (frames, main.js).
-    return { slug: first.slug, src: await imageSrc(heroSrc(first) ?? first.cover.src, 1280, 'webp'), og: await ogImage(first.cover.src, { mark: true }) };
+    return { slug: first.slug, src: await imageSrc(first.landing?.src ?? heroSrc(first) ?? first.cover.src, 1280, 'webp'), og: await ogImage(first.cover.src, { mark: true }) };
   });
   // The studio's offerings (categories/): under its introduction on the
   // landing, a tall picture each, leading to its own page with its projects.
@@ -240,8 +241,9 @@ export default function (config) {
       const work = projects.filter((p) => p.categories.includes(c.slug));
       const first = work.findIndex((p) => p.slug === c.firstProject);
       if (first > 0) work.unshift(...work.splice(first, 1));
+      const feature = work[0]?.blocks.find((b) => b.type === 'image' && '/' + b.src === c.feature) ?? work[0]?.thumb;
       return {
-        ...c,
+        ...c, feature,
         // Its words, one to a line in a title; an ampersand keeps to the word
         // after it ("& Exhibitions", never "&" alone: Jonas, 2026-12-06).
         words: c.name.replace(/ & /g, ' &\u00a0').split(' '),

@@ -2,6 +2,8 @@
 title: "Matilda"
 date: 2024-11-02
 smash: true
+ground: "#243019"
+mobileFocus: "55% 50%"
 category: originals
 caption: "Animated short film · for Surge"
 tags: []
@@ -32,16 +34,6 @@ blocks:
     content: >-
       In seven animated minutes, Matilda and the Brave Escape tells the true story of a pregnant pig
       who escaped to give birth in the woods. Bella Ramsey narrates.
-  - type: video
-    src: /projects/matilda/farm.mp4
-    poster: /projects/matilda/farm-poster.jpg
-    ar: 0.621118
-    alt: "The pig runs through a field at night."
-    size: half-left
-  - type: image
-    src: /projects/matilda/night.jpg
-    alt: "The pig in a dark stall, light falling on her face."
-    size: half-right
   - type: text
     content: >-
       Matilda is real. In 2021 she got out of a farm in Nottinghamshire, England, and had ten
@@ -55,6 +47,12 @@ blocks:
       she appears as the individual she is. We directed the film and produced its animation, made
       entirely in Unreal Engine, where we built our own workflow to reach that stylised look. Pixune
       Studios animated the pigs.
+  - type: video
+    src: /projects/matilda/farm.mp4
+    size: full
+    poster: /projects/matilda/farm-poster.jpg
+    ar: 0.621118
+    alt: "The pig runs through a field at night."
   - type: text
     content: >-
       The film first imagines her life on the farm: a dark stall, light falling on her face. Then,
@@ -67,4 +65,7 @@ blocks:
       People’s Voice Award for animation, had its international premiere at Palm Springs ShortFest,
       and played at the London International Animation Festival in its programme for 8 to 15
       year-olds.
+  - type: image
+    src: /projects/matilda/night.jpg
+    alt: "The pig in a dark stall, light falling on her face."
 ---

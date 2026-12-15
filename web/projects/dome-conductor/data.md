@@ -2,7 +2,12 @@
 title: Dome Conductor
 date: 2025-09-07
 smash: true
+mobileFocus: "6% 50%"
+color: "#ffb18e"
+ground: "#331819"
+focus: "10% 34%"
 thumb: /projects/dome-conductor/young-conductor.jpg
+landing: /projects/dome-conductor/dome-orchestra.jpg
 category: museums-and-exhibitions
 caption: "Interactive installation · Wisdome, Tekniska museet, Stockholm"
 tags:
@@ -26,8 +31,8 @@ credits:
     names: "[IVAR Studios](https://ivar.studio/sv/projects/dome-conductor/)"
 blocks:
   - type: image
-    src: /projects/dome-conductor/dome-orchestra.jpg
-    alt: The Dome Conductor title and an orchestra fill the curved projection above a seated audience at Wisdome Stockholm.
+    src: /projects/dome-conductor/young-conductor.jpg
+    alt: A child raises both arms beneath the projected orchestra, facing a tracking camera mounted inside a ring light.
   - type: text
     content: >-
       In the dome at Tekniska museet, the Swedish Radio Symphony Orchestra follows the hands of
@@ -41,17 +46,19 @@ blocks:
       in Wisdome Stockholm: Tekniska museet's timber dome, opened in 2023, with a hundred seats
       under its screen.
   - type: image
-    src: /projects/dome-conductor/young-conductor.jpg
-    alt: A child raises both arms beneath the projected orchestra, facing a tracking camera mounted inside a ring light.
+    src: /projects/dome-conductor/dome-orchestra.jpg
+    size: half-left
+    alt: The Dome Conductor title and an orchestra fill the curved projection above a seated audience at Wisdome Stockholm.
+  - type: image
+    src: /projects/dome-conductor/orchestra-recording.jpg
+    size: half-right
+    alt: The orchestra gathers around a conductor during a recording session in the concert hall.
   - type: text
     content: >-
       We give anyone the view from the podium. The orchestra played the opening ninety seconds of
       Beethoven's Fifth with its chief conductor, Daniel Harding, and one wide-angle camera took in
       the whole concert hall, so in the dome the musicians surround you on the 180° screen,
       life-size, as a conductor sees them.
-  - type: image
-    src: /projects/dome-conductor/development.jpg
-    alt: A developer works at a laptop and a monitor showing the dome projection setup, with the orchestra projected in the background.
   - type: text
     content: >-
       Raise your hands and find a rhythm. Move faster and the music speeds up; pause and the
@@ -59,6 +66,12 @@ blocks:
       applaud. Those waiting their turn watch a short film on the basic patterns of conducting.
       Hundreds of visitors have taken their turn so far, many of them children meeting a symphony
       orchestra for the first time.
+  - type: image
+    src: /projects/dome-conductor/development.jpg
+    alt: A developer works at a laptop and a monitor showing the dome projection setup, with the orchestra projected in the background.
+  - type: image
+    src: /projects/dome-conductor/fisheye-camera.jpg
+    alt: A close view of the fisheye camera lens, with the concert hall reflected in its glass.
   - type: text
     content: >-
       The orchestra responds to the body alone. A single camera reads the visitor's movements, with
@@ -67,12 +80,7 @@ blocks:
       the visitor's hands to the playback in the dome. KTH researchers Hedvig Kjellström and Mert
       Mermerci worked on the project, supported by WASP and SeRC.
   - type: image
-    src: /projects/dome-conductor/orchestra-recording.jpg
-    alt: The orchestra gathers around a conductor during a recording session in the concert hall.
-  - type: image
-    src: /projects/dome-conductor/fisheye-camera.jpg
-    alt: A close view of the fisheye camera lens, with the concert hall reflected in its glass.
-  - type: image
     src: /projects/dome-conductor/dome-experience.jpg
+    size: full
     alt: A child stands at the front of the dome beneath a projected orchestra and tempo indicator, with the audience seated nearby.
 ---

@@ -2,6 +2,7 @@
 title: Butterflies
 date: 2026-05-05
 smash: true
+mobileFocus: "59% 50%"
 category: live-and-brand-experiences
 caption: "Live performance · NextM, Annexet, Stockholm"
 tags: []
@@ -28,7 +29,6 @@ blocks:
     src: /projects/butterflies/hall.mp4
     poster: /projects/butterflies/hall-poster.jpg
     ar: 1.777778
-    size: full
     alt: "Seen from the seats: butterflies circle under the roof while beams of light sweep across the hall."
   - type: text
     content: >-
@@ -44,13 +44,11 @@ blocks:
       audience.
   - type: image
     src: /projects/butterflies/green.jpg
-    size: full
     alt: "The hall in green light, the butterflies in the air between a balcony and a stage with ferns on its screens."
   - type: video
     src: /projects/butterflies/roof.mp4
     poster: /projects/butterflies/roof-poster.jpg
     ar: 1.777778
-    size: full
     alt: "Butterflies fly under the trusses of the roof, their wings outlined in small lights."
   - type: text
     content: >-
@@ -64,8 +62,8 @@ blocks:
       by remote control, after testing them in the empty hall the day before.
   - type: video
     src: /projects/butterflies/hand.mp4
+    size: full
     poster: /projects/butterflies/hand-poster.jpg
     ar: 1.777778
-    size: full
     alt: "A butterfly beats its wings in someone's hand, then its lights go out and the thin wings show."
 ---

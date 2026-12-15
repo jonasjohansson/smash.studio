@@ -129,7 +129,7 @@ const PALETTES = {
 // A project's page (its own ground, and how much of the project's colour it
 // takes) and the links' colour (each project's own, or one for all): main.css's,
 // set otherwise only by the colour tester (colours.js).
-const PAGE_COLOURS = { page: '#1a110b', pageTint: 6, linkOwn: true, link: '#f7be04' };
+const PAGE_COLOURS = { page: '#101016', pageTint: 32, linkOwn: true, link: '#f7be04' };
 const GROUND_DEFAULTS = { palette: 'smash', ...SMASH_COLOURS, ...PAGE_COLOURS, kept: [], whiteAccent: false, grain: 0.08, grainGround: 0.14 };
 
 const isHex = (c) => /^#[0-9a-f]{6}$/i.test(c ?? '');
@@ -1234,69 +1234,6 @@ reducedMotion.addEventListener('change', () => {
   document.querySelectorAll('.pillar.is-sliding').forEach((el) => sliding(el, false));
 });
 
-// A project's title over its hero, the page's full width (main.css): its
-// capitals one height on every page, the band main.css sets, and the line
-// filled by the SMASH typeface's own axes. The size brought up until the line
-// is full and the height axis (HGHT, 300 to 720, the capitals 0.7 em at 471)
-// holding the capitals to the band; the width axis left where it is drawn
-// (100) unless HGHT runs out: wider for a short title, narrower for a long
-// one. So a short title comes out low and broad, a long one (or any on a
-// phone) taller and narrower, never stretched, never spaced out (that would
-// undo the typeface's joined forms). Past both axes the band gives: a long
-// title smaller, a short one taller until it fills the line too (on a wide
-// screen, Reitan's capitals 0.78 of the window's height at 3440 by 1440: the
-// title the page's full width, Jonas, 2026-12-07), but never taller than
-// MAX_SHARE of the window. Every title in the feed, as it comes, and all
-// again when the window changes or the typeface arrives.
-const WIDTH_AXIS = [70, 175];
-const HEIGHT_AXIS = [300, 720];
-const MAX_SHARE = 0.8; // the most of the window's height a short title's capitals may take to fill the line
-function fitTitle(h1) {
-  const words = h1.querySelector(':scope > span');
-  if (!words) return;
-  const style = h1.style;
-  style.removeProperty('--fit');
-  style.removeProperty('--hght');
-  const pad = getComputedStyle(h1);
-  const room = h1.clientWidth - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight);
-  const size = parseFloat(pad.fontSize);
-  // At width w: how much the size must grow for the letters themselves (not
-  // their side bearings, 0.00019 em per unit of wdth on the two ends together,
-  // measured from the font) to fill the line, and the HGHT that keeps the
-  // capitals to the band. main.css pulls the line left by the first bearing,
-  // so the letters line up with the text under them (Jonas, 2026-12-06).
-  const fit = (w) => { style.setProperty('--wdth', w); return room / (words.getBoundingClientRect().width - 0.00019 * w * size); };
-  const hght = (w) => 471 / fit(w);
-  const [lowest, highest] = HEIGHT_AXIS;
-  let w = 100;
-  if (hght(w) < lowest || hght(w) > highest) {
-    const target = hght(w) < lowest ? lowest : highest;
-    let [lo, hi] = target === lowest ? [100, WIDTH_AXIS[1]] : [WIDTH_AXIS[0], 100];
-    for (let i = 0; i < 12; i++) {
-      const mid = (lo + hi) / 2;
-      if (hght(mid) < target) lo = mid; else hi = mid;
-    }
-    w = target === lowest ? hi : lo;
-  }
-  let f = fit(w);
-  const h = Math.min(highest, Math.max(lowest, 471 / f));
-  f = Math.min(f, MAX_SHARE * innerHeight * 471 / (0.7 * size * h)); // the capitals, 0.7 * size * f * h / 471, no taller than that
-  style.setProperty('--wdth', w);
-  style.setProperty('--hght', h);
-  style.setProperty('--fit', f);
-}
-const fitTitles = (root = document) => root.querySelectorAll('.has-hero .project-title').forEach(fitTitle);
-if (document.querySelector('.has-hero .project-title')) {
-  document.fonts.load('100px SMASH', 'SMASH').then(() => fitTitles());
-  fitTitles();
-  let resized = 0;
-  addEventListener('resize', () => { cancelAnimationFrame(resized); resized = requestAnimationFrame(() => fitTitles()); });
-  // The feed's projects, as they come in.
-  new MutationObserver((changes) => {
-    for (const c of changes) c.addedNodes.forEach((n) => { if (n.nodeType === 1) fitTitles(n); });
-  }).observe(document.querySelector('main') ?? document.body, { childList: true });
-}
-
 // Shared project index. Let ordinary links create browser history entries.
 const sheet = document.getElementById('index');
 // The floating mark turns brown as a yellow contact panel passes under it.
@@ -1306,6 +1243,8 @@ function syncIndexColor() {
   const { x, y, width, height } = indexLogo.getBoundingClientRect();
   const under = document.elementsFromPoint(x + width / 2, y + height / 2);
   indexLogo.classList.toggle('over-contact', under.some((el) => el.matches('.cta')));
+  // Let the words show through the floating mark while they pass beneath it.
+  indexLogo.classList.toggle('over-copy', under.some((el) => el.matches('.prose, .lead, .project-title, .project-meta, .credits-list, .category-title')));
 }
 
 if (sheet) {
@@ -1360,11 +1299,11 @@ if (sheet) {
 }
 
 // A URL reached by scrolling can reopen as a standalone page on Back.
-// Its title has different top padding there, so bookmark the introduction.
+// Bookmark the heading so the same part of the project stays in view on return.
 const start = document.querySelector('main > .project, main > .offering');
 let restoring = false;
 if (start) {
-  const anchor = (page) => page.querySelector('.project-lead, .category-head') ?? page;
+  const anchor = (page) => page.querySelector('.project-heading, .category-head') ?? page;
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ||
         !e.target.closest?.('.index-card, .index-home, .category-tiles a')) return;
@@ -1408,24 +1347,47 @@ if (own) {
   const feed = createFeed(box, { end, onInsert: (el) => drawMarks(el) });
   const path = location.pathname;
   let queued = false;
-  // The ground takes on a little of the colour of the project being read
-  // (main.css); an offering's opening between them leaves it as it was.
-  const readable = () => box.querySelectorAll(':scope > .project, :scope > .offering');
-  const tint = () => {
-    let at = null;
-    for (const el of readable()) {
-      if (el.getBoundingClientRect().top > innerHeight / 2) break;
-      at = el;
+  // Blend across the middle 40% of the viewport. At the divider the two
+  // backgrounds have equal weight, even when scrolling back up.
+  let currentPage, neighbour;
+  const groundOf = (page) => page?.matches('.offering') ? 'var(--ground)' : page?.dataset.ground || '';
+  const tint = (page) => {
+    const style = document.body.style;
+    if (currentPage !== page) {
+      currentPage = page;
+      style.setProperty('--tint', page.dataset.color || '');
+      style.setProperty('--project-ground', groundOf(page));
     }
-    const color = (at || own).dataset.color;
-    if (color) document.body.style.setProperty('--tint', color);
+    let adjacent = null;
+    let weight = 0;
+    if (!reducedMotion.matches) {
+      const { top, bottom } = page.getBoundingClientRect();
+      const middle = innerHeight / 2;
+      const radius = innerHeight * 0.2;
+      const distance = Math.min(middle - top, bottom - middle);
+      if (distance >= 0 && distance < radius) {
+        const other = middle - top < bottom - middle ? page.previousElementSibling : page.nextElementSibling;
+        if (other?.matches('.project, .offering')) {
+          adjacent = other;
+          weight = 50 * (1 - distance / radius);
+        }
+      }
+    }
+    if (neighbour !== adjacent) {
+      neighbour = adjacent;
+      style.setProperty('--adjacent-tint', adjacent?.dataset.color || '');
+      style.setProperty('--adjacent-ground', groundOf(adjacent));
+      if (!adjacent) style.removeProperty('--blend');
+    }
+    if (adjacent) style.setProperty('--blend', weight + '%');
   };
   const follow = () => {
     queued = false;
     syncIndexColor();
     feed.grow();
-    feed.address(feed.read() || feed.first);
-    tint();
+    const page = feed.read() || own;
+    feed.address(page.dataset.slug);
+    tint(page);
     // Moved on to another project, a reload opens that one from its top;
     // still on this page's own, Back and reload keep the place as usual.
     if (!restoring && 'scrollRestoration' in history) history.scrollRestoration = location.pathname === path ? 'auto' : 'manual';
@@ -1433,6 +1395,7 @@ if (own) {
   const soon = () => { if (!queued) { queued = true; requestAnimationFrame(follow); } };
   addEventListener('scroll', soon, { passive: true });
   addEventListener('resize', soon);
+  reducedMotion.addEventListener('change', soon);
   soon();
 }
 

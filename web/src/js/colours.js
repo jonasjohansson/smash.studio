@@ -18,7 +18,7 @@ const OPEN = 'smash-colours-open';
 const QUERY = { ground: 'bg', page: 'page', pageTint: 'tint', ink: 'ink', accent: 'accent', link: 'link' };
 
 const STYLE = `
-.ct-fab { position: fixed; left: 50px; bottom: 10px; z-index: 120; width: 32px; height: 32px; border-radius: 50%; border: 1px solid #3a3530; background: conic-gradient(var(--accent), var(--ink), var(--page, #1a110b), var(--bg), var(--accent)); cursor: pointer; opacity: 0.7; padding: 0; }
+.ct-fab { position: fixed; left: 50px; bottom: 10px; z-index: 120; width: 32px; height: 32px; border-radius: 50%; border: 1px solid #3a3530; background: conic-gradient(var(--accent), var(--ink), var(--page, #101016), var(--bg), var(--accent)); cursor: pointer; opacity: 0.7; padding: 0; }
 .ct-fab:hover, .ct-fab[aria-expanded="true"] { opacity: 1; }
 .ct-panel { position: fixed; left: 10px; bottom: 50px; z-index: 121; width: min(300px, calc(100vw - 24px)); max-height: calc(100vh - 80px); overflow: auto; display: grid; gap: 10px; padding: 14px; background: #171513; color: #efece6; border: 1px solid #3a3530; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45); font: 400 13px/1.35 "Neue Montreal", "Helvetica Neue", Arial, sans-serif; text-transform: none; letter-spacing: 0; -webkit-user-select: none; user-select: none; }
 .ct-panel[hidden] { display: none; }

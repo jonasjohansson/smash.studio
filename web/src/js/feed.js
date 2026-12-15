@@ -216,18 +216,17 @@ export function createFeed(container, { end = null, onInsert } = {}) {
   }
 
   return {
-    get first() { return feed[0]; },
     grow,
 
     // The project (or offering's opening) being read: the last one whose top
-    // has passed the middle of the screen ('' before the first).
+    // has passed the middle of the screen. The address and colours follow it.
     read() {
-      let slug = '';
+      let current = null;
       for (const article of readable()) {
         if (article.getBoundingClientRect().top > innerHeight / 2) break;
-        slug = article.dataset.slug;
+        current = article;
       }
-      return slug;
+      return current;
     },
 
     // The address of `slug`, or of the page the feed started on.

@@ -2,6 +2,9 @@
 title: "SJD Hospital"
 date: 2022-06-15
 smash: true
+color: "#ffbf90"
+ground: "#16294b"
+mobileFocus: "46% 50%"
 category: museums-and-exhibitions
 caption: "Interactive installation · SJD Pediatric Cancer Center, Barcelona"
 tags: []
@@ -22,9 +25,6 @@ blocks:
     content: >-
       In the lobby of a children's cancer centre in Barcelona, a forest on five tall screens answers
       the children who play in it.
-  - type: image
-    src: /projects/sjd-childrens-hospital/columns.jpg
-    alt: "Tall screens with painted trees and plants rise between wooden columns, a green station with round discs in front."
   - type: text
     content: >-
       The SJD Pediatric Cancer Center Barcelona, part of Sant Joan de Déu hospital, was built to
@@ -50,4 +50,7 @@ blocks:
       The forest runs in real time across the ten LED faces, the work of a wide team of designers,
       architects, developers and animators. It is a permanent part of the lobby, there every day for
       the children, their families and the staff who pass through it.
+  - type: image
+    src: /projects/sjd-childrens-hospital/columns.jpg
+    alt: "Tall screens with painted trees and plants rise between wooden columns, a green station with round discs in front."
 ---

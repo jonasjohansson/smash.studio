@@ -2,6 +2,7 @@
 title: Vi kommer i fred
 date: 2025-11-05
 smash: true
+mobileFocus: "56% 50%"
 category: [digital-out-of-home, live-and-brand-experiences]
 caption: "Augmented reality screen · Kungsträdgården, Stockholm"
 tags:
@@ -43,6 +44,15 @@ blocks:
       We put that opening scene into the real city, with the people walking past in it. There was
       nothing to press or download: you were simply in the scene, under the craft, with the castle
       behind you to prove where you were.
+  - type: image
+    src: /projects/vi-kommer-i-fred/bus.jpg
+    alt: A red city bus passes behind the screen, which shows the square with a passer-by standing under the craft.
+  - type: video
+    src: /projects/vi-kommer-i-fred/02-2x.webm
+    size: full
+    alt: An immense alien craft emerges from clouds above Stockholm in the installation’s invasion scene.
+    ar: 1.498829
+    poster: /projects/vi-kommer-i-fred/02-2x-first-frame.jpg
   - type: text
     content: >-
       Walk past, and the screen shows you the square you are standing in, live, under a craft that
@@ -50,28 +60,14 @@ blocks:
       the screen, take each other's picture under the invasion and reach out to it. The scene has a
       version for day and one for night, and a timer swaps them as the light changes.
   - type: image
-    src: /projects/vi-kommer-i-fred/bus.jpg
-    alt: A red city bus passes behind the screen, which shows the square with a passer-by standing under the craft.
-  - type: video
-    src: /projects/vi-kommer-i-fred/02-2x.webm
-    alt: An immense alien craft emerges from clouds above Stockholm in the installation’s invasion scene.
-    ar: 1.498829
-    poster: /projects/vi-kommer-i-fred/02-2x-first-frame.jpg
+    src: /projects/vi-kommer-i-fred/arms-up.jpg
+    alt: A woman in a red jacket raises her arms to the sky in front of the screen, and on it she does the same under the craft, while a friend takes her picture.
   - type: image
     src: /projects/vi-kommer-i-fred/tv-crew.jpg
     alt: A television crew films a reporter standing beside the screen, the castle behind them at dusk.
   - type: image
     src: /projects/vi-kommer-i-fred/reaching.jpg
     alt: Two people in silhouette at dusk, one reaching out to the screen, where a figure stands under the craft.
-  - type: text
-    content: >-
-      The scene answers whoever crosses the camera's view, at once. The whole invasion ran live in
-      Resolume, from a single camera: we set the feed into the scene, mapped it to the screen and
-      calibrated it on site. The screen ran around the clock for two weeks, and TV4's news reported
-      live from beside it.
-  - type: image
-    src: /projects/vi-kommer-i-fred/arms-up.jpg
-    alt: A woman in a red jacket raises her arms to the sky in front of the screen, and on it she does the same under the craft, while a friend takes her picture.
   - type: image
     src: /projects/vi-kommer-i-fred/05.jpg
     alt: A still from the scene, the craft glowing red in dark clouds.
@@ -83,10 +79,17 @@ blocks:
     alt: The vertical screen places the live street view beneath the alien craft above the Royal Castle.
     ar: 0.5625
     poster: /projects/vi-kommer-i-fred/07-poster.jpg
-  - type: image
-    src: /projects/vi-kommer-i-fred/04.jpg
-    alt: At dusk, people in silhouette lean in to look at the screen, the castle behind them.
+  - type: text
+    content: >-
+      The scene answers whoever crosses the camera's view, at once. The whole invasion ran live in
+      Resolume, from a single camera: we set the feed into the scene, mapped it to the screen and
+      calibrated it on site. The screen ran around the clock for two weeks, and TV4's news reported
+      live from beside it.
   - type: image
     src: /projects/vi-kommer-i-fred/09-wide.jpg
     alt: A laptop running the alien invasion scene in Resolume overlooks the softly lit Stockholm waterfront at night.
+  - type: image
+    src: /projects/vi-kommer-i-fred/04.jpg
+    size: full
+    alt: At dusk, people in silhouette lean in to look at the screen, the castle behind them.
 ---

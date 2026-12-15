@@ -2,6 +2,8 @@
 title: "Resonance, BLINK"
 date: 2026-10-08
 smash: true
+color: "#ff9dda"
+ground: "#301333"
 category: [immersive-architecture, originals]
 caption: "Interactive projection mapping · YWCA building, Cincinnati"
 tags: []
@@ -30,12 +32,8 @@ blocks:
       music up its brick facade.
   - type: image
     src: /projects/resonance-blink/facade.jpg
+    size: full
     alt: Waves of purple and green light climb the brick facade of the YWCA building, with some of the windows outlined in purple.
-  - type: video
-    src: /projects/resonance-blink/waves.mp4
-    poster: /projects/resonance-blink/waves-poster.jpg
-    ar: 1
-    alt: The projection on its own, in the shape of the building. Purple, blue, orange and green waves start at the bottom and spread upwards around the windows.
   - type: text
     content: >-
       BLINK is the largest public art event in the US: more than 90 artists across Cincinnati
@@ -48,15 +46,22 @@ blocks:
       the ocean and the countless small forces that shape it, our own among them. For BLINK we
       kept the thought and reworked the rest for a new building: the projection, the sound and
       the interaction.
+  - type: image
+    src: /projects/resonance-blink/artists.jpg
+    size: half-left
+    alt: Ashley Reed and Emile Pascoe with their arms around each other in front of the lit building, two of the glowing pads behind them.
+  - type: video
+    src: /projects/resonance-blink/waves.mp4
+    size: half-right
+    poster: /projects/resonance-blink/waves-poster.jpg
+    ar: 1
+    alt: The projection on its own, in the shape of the building. Purple, blue, orange and green waves start at the bottom and spread upwards around the windows.
   - type: text
     content: >-
       Each pad has a colour of its own. A step on one sends a wave of that colour up from the foot
       of the building and around its windows, and adds a part to the music. When all four are
       active, the building reaches a crescendo of light and sound. The piece has no beginning and no
       end. It plays for as long as people keep stepping.
-  - type: image
-    src: /projects/resonance-blink/artists.jpg
-    alt: Ashley Reed and Emile Pascoe with their arms around each other in front of the lit building, two of the glowing pads behind them.
   - type: text
     content: >-
       The facade answers each step at once: the visuals run live in Unreal Engine, and we fitted

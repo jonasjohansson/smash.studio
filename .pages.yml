@@ -101,6 +101,12 @@ content:
         description: One of its pictures below, for its card. Empty for the first.
         options:
           media: projects
+      - name: landing
+        label: Landing picture
+        type: image
+        description: Choose an existing project picture for the opening mark. Empty uses the project hero.
+        options:
+          media: projects
       - name: opening
         label: Opening gallery row
         type: file
@@ -108,9 +114,13 @@ content:
         options:
           media: projects
       - name: focus
-        label: Title picture focus
+        label: Opening picture focus
         type: string
-        description: Where the title's letters look into the opening picture, across then down, e.g. "50% 70%". Empty for the middle.
+        description: Where to centre the crop, across then down, e.g. "50% 70%". Empty for the middle.
+      - name: mobileFocus
+        label: Opening picture focus on phones
+        type: string
+        description: Optional crop centre on phones, e.g. "35% 50%". Empty uses the opening picture focus.
       - name: preview
         label: Card film
         type: file
@@ -118,9 +128,13 @@ content:
         options:
           media: projects
       - name: color
-        label: Colour
+        label: Project accent
         type: string
         description: As hex (#ff5c1a). Empty to take it from the first picture.
+      - name: ground
+        label: Project background
+        type: string
+        description: A dark hex colour such as "#071d2c". Leave empty for a dark background based on the project accent.
       - name: tags
         type: string
         list: true
@@ -142,7 +156,7 @@ content:
         label: Page
         type: block
         blockKey: type
-        description: The introduction is the first text; the first picture is its cover.
+        description: The first text is the introduction. Other paragraphs appear together after the opening gallery row.
         list:
           collapsible:
             collapsed: true
@@ -179,9 +193,9 @@ content:
                 name: size
                 label: Size
                 type: select
-                description: Empty to let the page lay it out.
+                description: Bleed goes edge to edge. Left and right align a picture to that side. Leave empty for automatic pairing.
                 options:
-                  values: [full, large, left, right, half-left, half-right, small-left, small-right]
+                  values: [bleed, full, large, left, right, half-left, half-right, small-left, small-right]
               - &colStart { name: colStart, type: number, hidden: true }
               - &colSpan { name: colSpan, type: number, hidden: true }
               - &ar { name: ar, type: number, hidden: true }
@@ -254,6 +268,12 @@ content:
         label: First project
         type: string
         description: Project folder name to put first. Empty for newest first.
+      - name: feature
+        label: Featured photograph
+        type: image
+        description: Optional wide photograph from the first project. Empty uses its card picture.
+        options:
+          media: projects
       - name: picture
         label: Picture
         type: image

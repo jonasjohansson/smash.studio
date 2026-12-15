@@ -55,7 +55,7 @@
   <link rel="modulepreload" href="/js/feed.js?v={{ build }}">
   <script src="/js/main.js?v={{ build }}" type="module"></script>
 </head>
-<body class="{{ bodyClass }}"{% if tint %} style="--tint: {{ tint }}"{% endif %}>
+<body class="{{ bodyClass }}"{% if tint %} style="--tint: {{ tint }}{% if p.ground %}; --project-ground: {{ p.ground }}{% endif %}"{% endif %}>
   <header class="site-header grid">
     <a class="logo" href="/">{% include "logo.svg" %}</a>
   </header>

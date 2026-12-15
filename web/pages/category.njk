@@ -29,13 +29,14 @@ eleventyComputed:
 
 <section class="row category-projects" aria-label="Projects">
   <div class="grid category-tiles">
+  {# Fill the grid after the feature with pairs and trios, without a lone card at the end. #}
+  {% set remaining = c.projects.length - 1 %}
+  {% set wide = [0, 4, 2][remaining % 3] %}
   {% for p in c.projects %}
-  {# Its name over the foot of its picture, as the offerings' cards on the
-     landing, where and when small over it (gone on 2026-12-06, back on
-     2026-12-08: Jonas). Inline, not an include: async shortcodes render
-     nothing inside includes. #}
-  <a class="tile" href="/{{ p.slug }}/">
-    <span class="tile-media">{% image p.cover.src, p.cover.alt, "(max-width: 720px) 180vw, 55vw" %}{% if p.preview %}<video class="tile-video" src="{{ p.preview }}" muted loop playsinline preload="none" aria-hidden="true"></video>{% endif %}
+  {% set photo = c.feature if loop.first else p.cover %}
+  {% set sizes = '(max-width: 720px) 140vw, 100vw' if loop.first else '(max-width: 720px) 120vw, 55vw' %}
+  <a class="tile{% if loop.first %} tile-feature{% elif loop.index0 <= wide %} tile-wide{% endif %}" href="/{{ p.slug }}/">
+    <span class="tile-media">{% image photo.src, photo.alt, sizes %}{% if p.preview %}<video class="tile-video" src="{{ p.preview }}" muted loop playsinline preload="none" aria-hidden="true"></video>{% endif %}
       <span class="tile-text">
         <span class="label">{% if p.place %}{{ p.place }}, {% endif %}{{ p.year }}</span>
         <span class="tile-title">{{ p.title }}</span>

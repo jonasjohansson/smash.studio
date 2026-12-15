@@ -2,6 +2,7 @@
 title: "Nobel Calling"
 date: 2021-10-04
 smash: true
+ground: "#321429"
 category: museums-and-exhibitions
 caption: "Projection · Nobel Prize Museum, Stockholm"
 tags: []
@@ -22,12 +23,8 @@ blocks:
       wall behind the speakers at the Nobel Prize Museum.
   - type: image
     src: /projects/nobel-calling/desk.jpg
-    alt: "Someone at a lectern with the museum’s name, golden grass of light behind."
     size: half-left
-  - type: image
-    src: /projects/nobel-calling/rocks.jpg
-    alt: "Guests talk in front of a projected cliff with burning golden trees."
-    size: half-right
+    alt: "Someone at a lectern with the museum’s name, golden grass of light behind."
   - type: text
     content: >-
       Nobel Calling is the Nobel Prize Museum's week around the announcement of the year's prizes.
@@ -41,6 +38,10 @@ blocks:
       flow slowly through rocks and nature, through a cliff of burning trees and a field of stems
       with a light at each tip, and gather into the shapes of the prizes: a double helix, a solar
       system, two hands that meet.
+  - type: image
+    src: /projects/nobel-calling/rocks.jpg
+    size: half-right
+    alt: "Guests talk in front of a projected cliff with burning golden trees."
   - type: image
     src: /projects/nobel-calling/sun.jpg
     alt: "A glowing sphere in rings of gold, small lights around it."
