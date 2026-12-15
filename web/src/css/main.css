@@ -226,6 +226,14 @@ body::after {
    off the mark at rest, and a screen on, the page is back at its top. */
 .loop-tail { display: none; }
 .home.can-dive .loop-tail { display: block; height: 200svh; }
+/* Without the dive (main.js, ?dive=0 or H): a plain page. The mark is its
+   first screen and scrolls away with it, the studio straight under it on its
+   own ground, and past the studio the mark comes up again (main.js sets its
+   top there) and the page starts over (Jonas, 2026-12-15, to try). */
+.home.can-dive.is-flat .stage { position: absolute; bottom: auto; height: 100svh; }
+.home.can-dive.is-flat .dive-track { height: 100svh; }
+.home.is-flat .about-first { background: var(--ground); }
+.home.can-dive.is-flat .about::after { display: none; }
 /* Reading, the landing is brown underneath too, so a fast fling never
    flashes its black where the browser has yet to paint. */
 /* Brown too once the dive is through and the mark gone (main.js), so a
@@ -563,7 +571,6 @@ html::-webkit-scrollbar { display: none; }
 .tile-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.4s; pointer-events: none; }
 .tile.is-moving .tile-video { opacity: 1; }
 .category-page .project-hero img { height: 40svh; }
-.offering .lead { grid-column: 7 / -1; font-size: clamp(27px, 2.3vw, 38px); line-height: 1.16; }
 
 /* ---- work index -------------------------------------------------------- */
 
@@ -777,7 +784,7 @@ html:has(.index-sheet[open]) { overflow: hidden; }
   .f-mail, .site-footer .f-mail { grid-column: 7 / span 6; justify-self: end; }
   .f-top { display: none; }
   .page-title, .project-title, .lead, .about-head, .about-text { grid-column: 1 / -1; }
-  .project .lead, .offering .lead { grid-column: 1 / -1; }
+  .project .lead { grid-column: 1 / -1; }
   .project .prose { line-height: 1.26; }
   .cta-title { grid-column: 1 / -1; }
   .cta-mail { font-size: 7.4vw; }

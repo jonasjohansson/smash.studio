@@ -85,6 +85,7 @@ const DIVE_DEFAULTS = {
   film: false, // the reel (cut from the project films) behind the mark at all; off, the fast cut of every picture runs all the way
   videoFromStart: true, // with the film on: play it behind the mark from the start instead of the opening slideshow
   aperture: false, // on: the opening of /next/ in the dive's place (below), the mark on the grid, opened, not flown into
+  dive: true, // off: no zoom, the mark is the top of a plain page and scrolls away with it, and past the studio it comes up again and the page starts over (to try, Jonas, 2026-12-15; ?dive=0 or H)
   length: 2, // screens of scrolling from the mark to the pictures
   overlap: 0, // screens the page is already scrolling before the dive is through
   reel: 0.15, // how far into the dive (of its scroll) the reel takes over from the cut
@@ -216,6 +217,16 @@ function stored(key) {
   }
 }
 paintGround(stored('smash-mark'));
+// ?dive=0: the landing without the dive (DIVE_DEFAULTS.dive), kept in this
+// browser; ?dive=1 goes back.
+{
+  const q = new URLSearchParams(location.search).get('dive');
+  if (q === '0' || q === '1') {
+    const s = stored('smash-mark');
+    if (q === '0') s.dive = false; else delete s.dive;
+    try { localStorage.setItem('smash-mark', JSON.stringify(s)); } catch {}
+  }
+}
 
 // The Palette folder, in both panels: a palette picked from the list sets the
 // three colours, and changing one of them makes them the viewer's own
@@ -346,6 +357,7 @@ if (stage && framesEl) {
     focus = diveFocus(params, shape);
     ap = aperture() ? placeAperture(W, H) : null; // and the rows of text round it
     document.body.classList.toggle('is-aperture', !!ap);
+    document.body.classList.toggle('is-flat', flat());
     document.body.style.setProperty('--dive', ap ? APERTURE_LENGTH : params.length);
     track();
     frame();
@@ -381,6 +393,7 @@ if (stage && framesEl) {
   const MET = PITCH + 2; // and when they meet
   const APERTURE_LENGTH = 1.5; // screens of scrolling
   const aperture = () => dives && !glass && params.aperture;
+  const flat = () => dives && !params.dive; // no dive: a plain page (DIVE_DEFAULTS.dive)
   let ap = null; // the mark's place at rest
   const probe = document.createElement('div');
   probe.style.cssText = 'position:absolute;visibility:hidden;height:0';
@@ -527,7 +540,12 @@ if (stage && framesEl) {
     diveLength = end;
     // At fractional zoom innerHeight is rounded, and the real end can fall a
     // pixel short: the last pixel counts as the end.
-    target = tail || end <= 0 ? 0 : scrollY >= end - 1 ? 1 : Math.max(0, scrollY / end);
+    target = flat() || tail || end <= 0 ? 0 : scrollY >= end - 1 ? 1 : Math.max(0, scrollY / end);
+    // Without the dive the mark lies at the top of the page (main.css .is-flat)
+    // and scrolls away with it; under the studio's foot it lies again where
+    // the page starts over, so it comes up from below and the jump to the top
+    // above lands on it in place.
+    stage.style.top = flat() && tail ? `${at}px` : '';
     if (tail && view.t) { view.t = 0; frame(); dirty = maskDirty = true; }
     // Past the track the film stays where it is, and the studio scrolls up
     // over it (main.css), until it covers the screen and the headline, which
@@ -540,7 +558,7 @@ if (stage && framesEl) {
     // Only the mark at rest is a link (not as the footer leaves it); once
     // scrolling in, the pictures are not, and the header and the studio's
     // line along the bottom go.
-    const leaving = slow ? scrollY > 0 && !tail : target > 0;
+    const leaving = slow || flat() ? scrollY > 0 && !tail : target > 0;
     stage.inert = leaving || tail;
     document.body.classList.toggle('is-diving', leaving);
     syncLogo(tail);
@@ -1108,6 +1126,7 @@ if (stage && framesEl) {
 
     if (dives) {
       const d = pane.addFolder({ title: 'Dive' });
+      d.addBinding(params, 'dive', { label: 'dive (off: plain scroll)' }).on('change', fit);
       if (!glass) d.addBinding(params, 'aperture', { label: 'aperture (/next/)' });
       d.addBinding(params, 'length', { label: 'scroll (screens)', min: 0.5, max: 6, step: 0.1 });
       d.addBinding(params, 'reel', { label: 'film starts at', min: 0, max: 0.95, step: 0.01 });
