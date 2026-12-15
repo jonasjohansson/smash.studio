@@ -85,6 +85,7 @@ const DIVE_DEFAULTS = {
   film: false, // the reel (cut from the project films) behind the mark at all; off, the fast cut of every picture runs all the way
   videoFromStart: true, // with the film on: play it behind the mark from the start instead of the opening slideshow
   aperture: false, // on: the opening of /next/ in the dive's place (below), the mark on the grid, opened, not flown into
+  fade: 'off', // without the dive, the yellow into the brown: 'mark', round the mark, the bottom row yellow on the brown; 'fold', under the mark (to try, Jonas, 2026-12-16; ?fade= or H)
   dive: true, // off: no zoom, the mark is the top of a plain page and scrolls away with it, and past the studio it comes up again and the page starts over (to try, Jonas, 2026-12-15; ?dive=0 or H)
   length: 2, // screens of scrolling from the mark to the pictures
   overlap: 0, // screens the page is already scrolling before the dive is through
@@ -218,12 +219,15 @@ function stored(key) {
 }
 paintGround(stored('smash-mark'));
 // ?dive=0: the landing without the dive (DIVE_DEFAULTS.dive), kept in this
-// browser; ?dive=1 goes back.
+// browser; ?dive=1 goes back. ?fade=mark or ?fade=fold: the yellow into the
+// brown (DIVE_DEFAULTS.fade); ?fade=off goes back.
 {
-  const q = new URLSearchParams(location.search).get('dive');
-  if (q === '0' || q === '1') {
+  const q = new URLSearchParams(location.search);
+  const dive = q.get('dive'), fade = q.get('fade');
+  if (dive === '0' || dive === '1' || ['off', 'mark', 'fold'].includes(fade)) {
     const s = stored('smash-mark');
-    if (q === '0') s.dive = false; else delete s.dive;
+    if (dive === '0') s.dive = false; else if (dive === '1') delete s.dive;
+    if (fade === 'off') delete s.fade; else if (fade) s.fade = fade;
     try { localStorage.setItem('smash-mark', JSON.stringify(s)); } catch {}
   }
 }
@@ -358,6 +362,11 @@ if (stage && framesEl) {
     ap = aperture() ? placeAperture(W, H) : null; // and the rows of text round it
     document.body.classList.toggle('is-aperture', !!ap);
     document.body.classList.toggle('is-flat', flat());
+    document.body.classList.toggle('fade-mark', flat() && params.fade === 'mark');
+    document.body.classList.toggle('fade-fold', flat() && params.fade === 'fold');
+    // Where the bottom row starts: the fade round the mark is brown by then (main.css).
+    const contact = shape.rows?.[1];
+    if (contact) stage.style.setProperty('--contact', `${contact.y}px`); else stage.style.removeProperty('--contact');
     document.body.style.setProperty('--dive', ap ? APERTURE_LENGTH : params.length);
     track();
     frame();
@@ -779,7 +788,8 @@ if (stage && framesEl) {
     if (contact && params.light && !params.invert && !ap && !view.fade) {
       const px = cw / slide.clientWidth;
       ctx.globalCompositeOperation = 'source-atop';
-      ctx.fillStyle = params.ground;
+      // Yellow on the brown when the yellow fades into it round the mark.
+      ctx.fillStyle = flat() && params.fade === 'mark' ? getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || params.accent : params.ground;
       ctx.fillRect(0, (view.y + contact.y * view.s) * px - 1, cw, contact.h * view.s * px + 2);
     }
     ctx.globalCompositeOperation = 'source-over';
@@ -1127,6 +1137,7 @@ if (stage && framesEl) {
     if (dives) {
       const d = pane.addFolder({ title: 'Dive' });
       d.addBinding(params, 'dive', { label: 'dive (off: plain scroll)' }).on('change', fit);
+      d.addBinding(params, 'fade', { label: 'yellow to brown', options: { off: 'off', 'round the mark': 'mark', 'under the fold': 'fold' } });
       if (!glass) d.addBinding(params, 'aperture', { label: 'aperture (/next/)' });
       d.addBinding(params, 'length', { label: 'scroll (screens)', min: 0.5, max: 6, step: 0.1 });
       d.addBinding(params, 'reel', { label: 'film starts at', min: 0, max: 0.95, step: 0.01 });
