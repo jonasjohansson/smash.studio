@@ -2,6 +2,7 @@
 title: "Resonance, BLINK"
 date: 2026-10-08
 smash: true
+unlisted: true
 color: "#ff9dda"
 ground: "#301333"
 category: [immersive-architecture, originals]
