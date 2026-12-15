@@ -16,6 +16,8 @@ credits:
     names: "Veronica Reed"
   - role: "3D and animation"
     names: "Ash Reed"
+  - role: "Rigging"
+    names: "[Max Abrahamsson](https://www.linkedin.com/in/max-abrahamsson/)"
   - role: "Technical design"
     names: "Emile Pascoe"
   - role: "Documentation"
