@@ -1494,6 +1494,7 @@ if (!stage) {
       get(order[(order.indexOf(last) + 1) % order.length]).then((el) => {
         if (!el) return setTimeout(() => { adding = false; soon(); }, 5000);
         const copy = el.cloneNode(true);
+        window.shuffleTiles?.(copy.querySelector('.category-tiles')); // a new order each time round (category.njk)
         say(copy, offerings().length);
         main.append(copy);
         copy.querySelectorAll('[data-mark]').forEach(drawOne);

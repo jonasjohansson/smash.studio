@@ -50,4 +50,27 @@ eleventyComputed:
 
 {% include "cta.njk" %}
 </div>
+{# The projects in a new order on every visit, and each time the feed comes
+   round to the offering again (main.js; Jonas, 2026-12-16). The places keep
+   their sizes; the big one goes to a project whose picture is wide and large
+   enough to fill it. Here, as the page is read, so the first order is never
+   seen; outside the offering, so the feed's copies do not carry it. #}
+<script>
+  window.shuffleTiles = (grid) => {
+    const tiles = [...(grid?.children ?? [])];
+    if (tiles.length < 2) return;
+    const places = tiles.map((t) => ({ cls: t.className, sizes: t.querySelector('img')?.sizes }));
+    const mix = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    // Its own size, as the picture's attributes give it (not as laid out).
+    const fills = (t) => { const img = t.querySelector('img'); const w = +img?.getAttribute('width'), h = +img?.getAttribute('height'); return w >= 2000 && w / h >= 1.3; };
+    const big = mix(tiles.filter(fills))[0];
+    const order = big ? [big, ...mix(tiles.filter((t) => t !== big))] : mix(tiles);
+    order.forEach((t, i) => {
+      t.className = places[i].cls;
+      if (places[i].sizes) t.querySelectorAll('img, source').forEach((el) => { el.sizes = places[i].sizes; });
+      grid.append(t);
+    });
+  };
+  shuffleTiles(document.querySelector('main > .offering .category-tiles'));
+</script>
 {% include "index.njk" %}
