@@ -103,10 +103,7 @@ async function cardOf({ slug, title, caption, place, city, year, thumb, preview,
 }
 
 export default function (config) {
-  config.addPassthroughCopy({ 'src/css': 'css', 'src/fonts': 'fonts', 'src/js': 'js', 'src/CNAME': 'CNAME', 'src/brand': 'brand', 'src/reel': 'reel', 'src/clients': 'clients', 'src/typeface': 'typeface' });
-  // The typography round (its page and the type tester) only on our own machines: its fonts are licensed to the
-  // desktop and kept out of git, so the deploy (CI) builds without it.
-  if (!process.env.CI) config.addPassthroughCopy({ 'src/typography': 'typography' });
+  config.addPassthroughCopy({ 'src/css': 'css', 'src/fonts': 'fonts', 'src/js': 'js', 'src/CNAME': 'CNAME', 'src/brand': 'brand', 'src/clients': 'clients', 'src/typeface': 'typeface' });
   // The videos of the projects on the site, and their poster frames.
   for (const { slug, data } of listed('projects')) {
     for (const b of (data.blocks ?? []).filter((b) => b.type === 'video')) {
@@ -219,7 +216,7 @@ export default function (config) {
       ?? projects.find((p) => p.cover?.ar > 1.2) ?? projects[0];
     // Shared, the landing (and any page without a picture of its own) shows
     // this picture through the mark, as the landing opens.
-    // Its hero, as the landing's one picture (frames, main.js).
+    // Its hero, as the landing's one picture (frames, landing.njk).
     return { slug: first.slug, src: await imageSrc(first.landing?.src ?? heroSrc(first) ?? first.cover.src, 1280, 'webp'), og: await ogImage(first.cover.src, { mark: true }) };
   });
   // The studio's offerings (categories/): under its introduction on the

@@ -24,7 +24,7 @@ Brand, as decided:
   they lack from the licensed web build, Å Ä Ö from Anton (`main.css`). Anton is Druk's stand-in where Druk can't go
   (Google Slides, Docs). Project titles over their heroes in the studio's own SMASH typeface.
 - The body face: Neue Montreal (Jonas, 2026-12-06: "we like it"); the longer texts in Season Mix. Both need web
-  licences before launch. The typography round's library fonts stay on our machines, never in the repo.
+  licences before launch. Library fonts stay on our machines, never in the repo.
 
 The rest of this file is the strategic guide for the site's content and tone.
 

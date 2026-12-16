@@ -5,10 +5,10 @@ layout: base.njk
    visit (Jonas, 2026-12-06), picked as the page is read (below), before
    any picture loads; without JavaScript, the poster. The heroes are listed
    in eleventy.config.js (async shortcodes lose arguments inside layouts).
-   Scrolling dives into the mark, the length of the track, and goes on into
-   the studio (main.js); v2's glass does not. #}
+   The mark is the top of the page and scrolls away, the studio under it
+   (main.js). #}
 <script type="application/json" id="frames">{{ frames | dump | safe }}</script>
-<a class="stage"{% if renderer %} data-renderer="{{ renderer }}"{% endif %} href="/{{ poster.slug }}/" data-stage aria-label="SMASH — see the work">
+<a class="stage" href="/{{ poster.slug }}/" data-stage aria-label="SMASH — see the work">
   <div class="slide">
     <img alt="" fetchpriority="high" data-frame><noscript><img src="{{ poster.src }}" alt=""></noscript>
     <script>{
@@ -19,15 +19,10 @@ layout: base.njk
       img.src = one[need > 2000 ? 'x' : need > 1280 ? 'l' : 's'] || '{{ poster.src }}';
       if (one.slug) img.closest('[data-stage]').href = '/' + one.slug + '/';
     }</script>
-    <video class="reel" muted loop playsinline preload="none" aria-hidden="true" data-reel>
-      {# Cut from every project film on the site at each deploy (scripts/reel.mjs). #}
-      <source src="/reel/cases.mp4" type="video/mp4">
-    </video>
   </div>
 </a>
-{% if not renderer %}
-{# The SMASH logo in the top right corner arrives with the studio after the
-   dive and opens the index, as on every other page (Jonas, 2026-12-07). #}
+{# The SMASH logo in the top right corner arrives with the studio and opens
+   the index, as on every other page (Jonas, 2026-12-07). #}
 <button class="index-logo landed-logo" type="button" data-index-open data-landed-logo aria-label="Open project index" aria-controls="index" aria-haspopup="dialog" inert>{% include "logo.svg" %}</button>
 {# What SMASH does and who it is, in rows of the mask along the top and
    bottom, as on svartljus.se: main.js paints these words there, the pictures
@@ -42,18 +37,15 @@ layout: base.njk
 <a class="info-mail" href="mailto:hello@smash.studio" data-mail hidden>hello@smash.studio</a>
 <a class="info-mail" href="https://www.linkedin.com/company/smashstudiosthlm/" target="_blank" rel="noopener" data-mail data-icon="linkedin" hidden>LinkedIn</a>
 <a class="info-mail" href="https://www.instagram.com/studio.smash/" target="_blank" rel="noopener" data-mail data-icon="instagram" hidden>Instagram</a>
-<div class="dive-track" data-track></div>
-{# Past the dive, the studio: it scrolls up over the film, which stays put.
-   After it, the footer, and after that the landing again (below). #}
+<div class="mark-space" data-space></div>
+{# Under the mark, the studio; after it, the landing again (below). #}
 <section class="about" aria-label="About SMASH">
   {# No headline over the introduction since 2026-12-15 (Jonas: the landing is
-     already the heading); it opens with its text. `is-plain` keeps its shade
-     over the film (main.css). #}
-  {# The intro and the five offerings share one screen, under the logo's
-     strip of film (main.css), so the cards are seen whole with the words
-     above them. #}
+     already the heading); it opens with its text. #}
+  {# The intro and the five offerings share one screen, under the logo
+     (main.css), so the cards are seen whole with the words above them. #}
   <div class="about-first">
-  <div class="about-intro-wrap is-plain">
+  <div class="about-intro-wrap">
     <div class="grid about-intro">
       <div class="about-text">
         <p>We bring people together around stories and audiovisual fireplaces on a facade, in a museum, in an arena or a city square.</p>
@@ -146,4 +138,3 @@ layout: base.njk
    the page is back at its top. #}
 <div class="loop-tail" data-loop aria-hidden="true"></div>
 {% set indexLogo = false %}{% include "index.njk" %}
-{% endif %}

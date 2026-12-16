@@ -61,15 +61,15 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-/* The landing's cursor where a click dives in (main.js): a plus in the
+/* The landing's cursor where a click goes on (main.js): a plus in the
    accent, centred on the pointer, the pointer's own arrow hidden. */
-.dive-cursor { position: fixed; top: 0; left: 0; z-index: 200; width: 44px; height: 44px; margin: -22px 0 0 -22px; pointer-events: none; opacity: 0; transition: opacity 0.15s; }
-.dive-cursor::before, .dive-cursor::after { content: ""; position: absolute; background: var(--accent); transition: scale 0.15s var(--ease); }
-.dive-cursor::before { left: 0; right: 0; top: calc(50% - 3px); height: 6px; }
-.dive-cursor::after { top: 0; bottom: 0; left: calc(50% - 3px); width: 6px; }
-.dive-cursor.is-on { opacity: 1; }
-.dive-cursor.is-down::before, .dive-cursor.is-down::after { scale: 0.8; }
-.has-dive-cursor :is([data-stage], [data-track], [data-loop]) { cursor: none; }
+.plus-cursor { position: fixed; top: 0; left: 0; z-index: 200; width: 44px; height: 44px; margin: -22px 0 0 -22px; pointer-events: none; opacity: 0; transition: opacity 0.15s; }
+.plus-cursor::before, .plus-cursor::after { content: ""; position: absolute; background: var(--accent); transition: scale 0.15s var(--ease); }
+.plus-cursor::before { left: 0; right: 0; top: calc(50% - 3px); height: 6px; }
+.plus-cursor::after { top: 0; bottom: 0; left: calc(50% - 3px); width: 6px; }
+.plus-cursor.is-on { opacity: 1; }
+.plus-cursor.is-down::before, .plus-cursor.is-down::after { scale: 0.8; }
+.has-plus-cursor :is([data-stage], [data-space], [data-loop]) { cursor: none; }
 /* Text can be selected again (Jonas, 2026-12-06: "it should be possible to select text actually"). */
 body {
   margin: 0;
@@ -144,11 +144,11 @@ body::after {
 .nav a[aria-current] { opacity: 1; }
 
 
-/* ---- home: one screen, and a dive into it ------------------------------
+/* ---- home: the mark, and the studio under it ---------------------------
    The work is seen through the mark: the SMASH logo, stretched edge to edge,
-   masks a fast shuffled cut through every project image (as on svartljus.se).
-   The static mask below is the no-JS fallback; main.js replaces it with one
-   drawn from parameters (mark.js), and scrolling flies through it. */
+   masks one project's hero (as on svartljus.se). The static mask below is
+   the no-JS fallback, one screen; main.js replaces it with one drawn from
+   parameters (mark.js), and the page scrolls on under it. */
 
 .home { height: 100svh; overflow: hidden; background: var(--black); color: #fff; }
 .home .site-header { display: none; }
@@ -194,76 +194,39 @@ body::after {
   -webkit-mask: url("/brand/smash-mask.svg") center / 100% 100% no-repeat;
   mask: url("/brand/smash-mask.svg") center / 100% 100% no-repeat;
 }
-.slide img, .slide canvas, .slide video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-/* The reel is drawn to the canvas (main.js); the element itself stays unseen. */
-.slide .reel { opacity: 0; pointer-events: none; }
-/* Once main.js has a picture it draws the mark itself: on a 2D canvas (v1),
-   or in WebGL (v2). */
-.slide.is-drawn, .slide.is-glass { -webkit-mask: none; mask: none; }
-.slide.is-drawn img, .slide.is-glass img { visibility: hidden; }
+.slide img, .slide canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Once main.js has the picture it draws the mark itself, on a canvas. */
+.slide.is-drawn { -webkit-mask: none; mask: none; }
+.slide.is-drawn img { visibility: hidden; }
 /* With JavaScript (base.njk), the static mark is never shown first. */
-.js .stage:not([data-renderer]) .slide:not(.is-set), .js [data-mark]:not(.is-set) { visibility: hidden; }
+.js .stage .slide:not(.is-set), .js [data-mark]:not(.is-set) { visibility: hidden; }
 
-/* Scrolling dives into the mark (main.js): the page scrolls, the stage stays.
-   The track is the dive, --dive screens long; past it the film stays put and
-   the studio scrolls up over it. */
-.home.can-dive { height: auto; overflow: visible; }
-.dive-track { display: none; }
-.home.can-dive .dive-track { display: block; height: calc(100svh * (1 + var(--dive, 2))); }
-/* Past the footer, the landing starts over (main.js): the footer scrolls up
-   off the mark at rest, and a screen on, the page is back at its top. */
-.loop-tail { display: none; }
-.home.can-dive .loop-tail { display: block; height: 200svh; }
-/* Without the dive (main.js, for everyone, no switch): a plain page. The mark is its
-   first screen and scrolls away with it, the studio straight under it on its
-   own ground, and past the studio the mark comes up again (main.js sets its
-   top there) and the page starts over (Jonas, 2026-12-15; the default since 2026-12-16). */
-.home.can-dive.is-flat .stage { position: absolute; bottom: auto; height: 100svh; }
-.home.can-dive.is-flat .dive-track { height: 100svh; }
-.home.is-flat .about-first { padding-top: var(--about-air); background: var(--ground); } /* as much air over the introduction as under it */
+/* With main.js, a plain page: the mark is its first screen and scrolls away
+   with it, the studio straight under it on its own ground, and past the
+   studio the mark comes up again (main.js sets its top there) and the page
+   starts over (Jonas, 2026-12-15). */
+.home.is-live { height: auto; overflow: visible; }
+.mark-space { display: none; }
+.home.is-live .mark-space { display: block; height: 100svh; }
 /* The yellow round the mark fades into the brown, brown by the bottom row
    (--contact, where main.js lays it), whose words are yellow on it, and the
    page runs on in the brown (Jonas, 2026-12-16: picked over a fade under the fold). */
-.home.is-flat .stage { background: linear-gradient(to bottom in oklab, var(--accent) 40%, var(--ground) var(--contact, 90%)); }
-/* And at the loop the brown turns yellow again into the mark coming up (Jonas, 2026-12-16). */
-.home.can-dive.is-flat .about::after { height: 50svh; background: linear-gradient(to bottom in oklab, var(--ground), var(--accent)); }
-.home.is-flat .about-intro-wrap::before { display: none; } /* no film behind to fade into or shade (Jonas, 2026-12-15) */
+.home.is-live .stage { position: absolute; bottom: auto; height: 100svh; background: linear-gradient(to bottom in oklab, var(--accent) 40%, var(--ground) var(--contact, 90%)); }
+/* Past the footer, the landing starts over (main.js): the footer scrolls up
+   off the mark at rest, and a screen on, the page is back at its top. */
+.loop-tail { display: none; }
+.home.is-live .loop-tail { display: block; height: 200svh; }
 /* Reading, the landing is brown underneath too, so a fast fling never
-   flashes its black where the browser has yet to paint. */
-/* Brown too once the dive is through and the mark gone (main.js), so a
-   phone's bars, tinted from it, turn brown with the page. */
-.home.is-reading, .home.is-through { background: var(--ground); }
-/* The studio, between the dive and the projects. */
-/* No stacking context of its own and no ground under the intro, so the
-   headline can blend with the film behind it; the rest has the ground. */
+   flashes its yellow where the browser has yet to paint, and a phone's
+   bars, tinted from it, turn brown with the page. */
+.home.is-reading { background: var(--ground); }
+/* The studio, under the mark. */
 .about { position: relative; display: flow-root; color: var(--ink); }
 .about > .row { margin-top: 0; padding-top: var(--row-gap); background: var(--ground); }
-/* The headline cut out of the ground: black with white letters, multiplied
-   over the film, then the ground with black letters, screened over that; the
-   words themselves (for reading, selecting, and screen readers) lie on top. */
 .about-intro-wrap { position: relative; }
-.about-knock { position: absolute; inset: 0; background: #000; color: #fff; mix-blend-mode: multiply; pointer-events: none; }
-.about-knock-ground { background: var(--ground); color: #000; mix-blend-mode: screen; }
-.about-intro-wrap > .about-intro:last-child { position: relative; }
-.about-intro-wrap > .about-intro:last-child .about-head { color: transparent; }
-/* Plain (landing.njk): the headline in SMASH yellow on the ground. */
-.about-intro-wrap.is-plain { background: none; } /* the screen's own ground, faded at its top (.about-first) */
-/* Knocked out, the screen of the intro and the offerings lets the picture
-   through where the headline's letters are: the knockout layers are the
-   intro's ground, the cards' row has its own. */
-.about-first:has(> .about-intro-wrap:not(.is-plain)) { background: none; }
-.about-first:has(> .about-intro-wrap:not(.is-plain)) > .row.pillars { background: var(--ground); }
-.is-plain > .about-knock { display: none; }
-.is-plain > .about-intro:last-child .about-head { color: var(--accent); }
-.home:not(.can-dive) .about { display: none; }
+.home:not(.is-live) .about { display: none; }
 .about-intro { align-items: start; row-gap: clamp(20px, 2.2vw, 32px); }
-.about-head {
-  grid-column: 1 / span 6;
-  margin: 0;
-  font: 400 clamp(36px, 5.2vw, 84px) / 0.86 var(--display); /* smaller and tighter (Jonas, 2026-12-06) */
-  text-transform: uppercase;
-}
-.about-text { grid-column: 1 / -1; max-width: 30em; font: 400 clamp(20px, 2vw, 32px) / 1.18 var(--serif); } /* under the headline at every width, the button with it (Jonas, 2026-12-07: "text under is way better"); never a long line, about 65 letters */
+.about-text { grid-column: 1 / -1; max-width: 30em; font: 400 clamp(20px, 2vw, 32px) / 1.18 var(--serif); } /* the button with it (Jonas, 2026-12-07); never a long line, about 65 letters */
 .about-text p + p { margin-top: 0.6em; }
 .about-text .about-cta { margin-top: 1.1em; }
 .about-button { display: inline-block; padding: 0.65em 0.85em 0.55em; border-radius: var(--radius); background: var(--accent); color: var(--on-accent); font: 400 clamp(15px, 1.2vw, 20px) / 1 var(--font); letter-spacing: 0.02em; text-transform: uppercase; text-decoration: none; transition: filter 0.2s; }
@@ -283,47 +246,13 @@ body::after {
   display: flex;
   flex-direction: column;
   min-height: max(560px, calc(100svh - var(--logo-top)));
-  /* Its top edge fades from nothing into the ground, so the picture runs
-     into the page as it slides up over it (Jonas, 2026-12-06). */
-  /* eased (a scrim curve), long, so there is no edge to see */
-  --fade: clamp(180px, 34svh, 420px);
-  background: linear-gradient(to bottom,
-    transparent 0,
-    color-mix(in srgb, var(--ground) 1.3%, transparent) calc(var(--fade) * 0.081),
-    color-mix(in srgb, var(--ground) 4.9%, transparent) calc(var(--fade) * 0.155),
-    color-mix(in srgb, var(--ground) 10.4%, transparent) calc(var(--fade) * 0.225),
-    color-mix(in srgb, var(--ground) 17.5%, transparent) calc(var(--fade) * 0.29),
-    color-mix(in srgb, var(--ground) 25.9%, transparent) calc(var(--fade) * 0.353),
-    color-mix(in srgb, var(--ground) 35.2%, transparent) calc(var(--fade) * 0.412),
-    color-mix(in srgb, var(--ground) 45%, transparent) calc(var(--fade) * 0.471),
-    color-mix(in srgb, var(--ground) 55%, transparent) calc(var(--fade) * 0.529),
-    color-mix(in srgb, var(--ground) 64.8%, transparent) calc(var(--fade) * 0.588),
-    color-mix(in srgb, var(--ground) 74.1%, transparent) calc(var(--fade) * 0.647),
-    color-mix(in srgb, var(--ground) 82.5%, transparent) calc(var(--fade) * 0.71),
-    color-mix(in srgb, var(--ground) 89.6%, transparent) calc(var(--fade) * 0.775),
-    color-mix(in srgb, var(--ground) 95.1%, transparent) calc(var(--fade) * 0.845),
-    color-mix(in srgb, var(--ground) 98.7%, transparent) calc(var(--fade) * 0.919),
-    var(--ground) var(--fade));
-}
-/* Start the extra shade above the headline. It reaches full strength behind
-   the type, then meets the solid ground at the end of the vertical fade. */
-@media (prefers-reduced-motion: no-preference) {
-  .about-intro-wrap.is-plain::before {
-    --rise: clamp(140px, 24svh, 320px);
-    content: "";
-    position: absolute;
-    inset: calc(-1 * var(--rise)) 0 auto;
-    height: calc(var(--rise) + var(--fade));
-    background: linear-gradient(to right, color-mix(in srgb, var(--ground) 74%, transparent) 46%, transparent);
-    mask-image: linear-gradient(transparent, rgb(0 0 0 / 0.1) calc(var(--rise) * 0.2),
-      rgb(0 0 0 / 0.9) calc(var(--rise) * 0.8), #000 var(--rise));
-    pointer-events: none;
-  }
+  padding-top: var(--about-air); /* as much air over the introduction as under it */
+  background: var(--ground);
 }
 /* The cards tall, as on gentilhomme.com: whatever the window has under the
    words, so they follow it as it is made taller or lower, with one margin
    under them as between them (Jonas, 2026-12-07); never under 250px. */
-.about-first > .row.pillars { flex: 1 0 auto; min-height: calc(250px + var(--about-air) * 1.1 + var(--margin)); height: auto; margin-top: 0; padding-top: calc(var(--about-air) * 1.1); padding-bottom: var(--margin); } /* a little more air under the introduction's button than over its headline */
+.about-first > .row.pillars { flex: 1 0 auto; min-height: calc(250px + var(--about-air) * 1.1 + var(--margin)); height: auto; margin-top: 0; padding-top: calc(var(--about-air) * 1.1); padding-bottom: var(--margin); } /* a little more air under the introduction's button than over it */
 .about-first .pillar { height: auto; }
 .pillar { position: relative; display: block; flex: 1 1 0; min-width: 0; height: calc(100svh - 2 * var(--margin)); overflow: hidden; border-radius: var(--radius); color: #fff; transition: flex-grow 0.6s cubic-bezier(0.77, 0, 0.175, 1); }
 .pillar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -413,32 +342,9 @@ body::after {
   .method-steps { grid-template-columns: minmax(0, 1fr); }
 }
 .row.clients { padding-bottom: var(--row-gap); } /* as far from the footer as from the cards */
-/* The studio's foot fades out into the picture behind, as its top fades in
-   (.about-first), on the same eased curve (Jonas, 2026-12-06). */
-.home.can-dive .about::after {
-  --fade: clamp(180px, 34svh, 420px);
-  content: "";
-  display: block;
-  height: var(--fade);
-  background: linear-gradient(to bottom,
-    var(--ground) 0,
-    color-mix(in srgb, var(--ground) 98.7%, transparent) calc(var(--fade) * 0.081),
-    color-mix(in srgb, var(--ground) 95.1%, transparent) calc(var(--fade) * 0.155),
-    color-mix(in srgb, var(--ground) 89.6%, transparent) calc(var(--fade) * 0.225),
-    color-mix(in srgb, var(--ground) 82.5%, transparent) calc(var(--fade) * 0.29),
-    color-mix(in srgb, var(--ground) 74.1%, transparent) calc(var(--fade) * 0.353),
-    color-mix(in srgb, var(--ground) 64.8%, transparent) calc(var(--fade) * 0.412),
-    color-mix(in srgb, var(--ground) 55%, transparent) calc(var(--fade) * 0.471),
-    color-mix(in srgb, var(--ground) 45%, transparent) calc(var(--fade) * 0.529),
-    color-mix(in srgb, var(--ground) 35.2%, transparent) calc(var(--fade) * 0.588),
-    color-mix(in srgb, var(--ground) 25.9%, transparent) calc(var(--fade) * 0.647),
-    color-mix(in srgb, var(--ground) 17.5%, transparent) calc(var(--fade) * 0.71),
-    color-mix(in srgb, var(--ground) 10.4%, transparent) calc(var(--fade) * 0.775),
-    color-mix(in srgb, var(--ground) 4.9%, transparent) calc(var(--fade) * 0.845),
-    color-mix(in srgb, var(--ground) 1.3%, transparent) calc(var(--fade) * 0.919),
-    transparent var(--fade));
-  pointer-events: none;
-}
+/* At the loop the brown under the studio turns yellow again into the mark
+   coming up (Jonas, 2026-12-16). */
+.home.is-live .about::after { content: ""; display: block; height: 50svh; background: linear-gradient(to bottom in oklab, var(--ground), var(--accent)); pointer-events: none; }
 /* A quiet roster, six to a row (Jonas, 2026-12-06; four on a tablet, three on a phone), on the same page margins as the studio. */
 .clients-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(28px, 3.6vw, 64px) var(--gutter); margin: 0; padding: 0 var(--margin); list-style: none; }
 .clients-grid > li { display: flex; align-items: center; justify-content: center; min-width: 0; }
@@ -459,7 +365,7 @@ body::after {
 /* The way in, on the page's own ground: the invitation, the address and the
    links in SMASH yellow, the first two in the chunky face. */
 .cta { position: relative; z-index: 1; background: var(--accent); color: var(--on-accent); padding-block: clamp(40px, 5vw, 80px); } /* the accent, black on it */
-.home:not(.can-dive) .cta { display: none; }
+.home:not(.is-live) .cta { display: none; }
 /* The SMASH typeface, the projects' titles: built in smash-identity from its
    Glyphs file, which keeps its sources; only the font is here. */
 @font-face { font-family: "SMASH"; font-weight: 100 900; font-display: block; src: url(/typeface/SMASH-VF.ttf) format("truetype"); } /* preloaded where it is used (project.njk), so the lines never jump */
@@ -492,14 +398,12 @@ html { scrollbar-width: none; } /* no scroll bars anywhere: the pages scroll as 
 html::-webkit-scrollbar { display: none; }
 /* Who SMASH is: rows of the mask along the top and bottom (main.js paints
    them). The words are also here, for screen readers; the email's link lies
-   over its painted letters, and goes with them as the dive starts. */
+   over its painted letters, and goes once the page scrolls. */
 .info { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .info-mail { position: fixed; z-index: 10; color: transparent; overflow: hidden; }
 .info-mail:focus-visible { outline: 2px solid var(--black); outline-offset: 4px; }
-.home.is-diving .info-mail { visibility: hidden; }
-.home.light:not(.is-reading, .is-through) { background: var(--accent); } /* round the mark the landing is the accent; the page itself is brown */
-/* The aperture (main.js): the mark stands on the page's own ground. */
-.home.is-aperture:not(.is-reading, .is-through) { background: var(--ground); }
+.home.is-scrolled .info-mail { visibility: hidden; }
+.home.is-live:not(.is-reading) { background: var(--accent); } /* round the mark the landing is the accent; the page itself is brown */
 
 .site-footer {
   align-items: center;
@@ -770,7 +674,7 @@ html:has(.index-sheet[open]) { overflow: hidden; }
   .f-copy { grid-column: 1 / span 6; }
   .f-mail, .site-footer .f-mail { grid-column: 7 / span 6; justify-self: end; }
   .f-top { display: none; }
-  .page-title, .project-title, .lead, .about-head, .about-text { grid-column: 1 / -1; }
+  .page-title, .project-title, .lead, .about-text { grid-column: 1 / -1; }
   .project .lead { grid-column: 1 / -1; }
   .project .prose { line-height: 1.26; }
   .cta-title { grid-column: 1 / -1; }
@@ -779,8 +683,6 @@ html:has(.index-sheet[open]) { overflow: hidden; }
   /* On a phone the cards stand one under the other, wider than tall (a
      screen tall each was too much: Jonas, 2026-12-06). */
   .about-first { display: block; height: auto; min-height: 0; }
-  .about-intro-wrap.is-plain::before { background: color-mix(in srgb, var(--ground) 78%, transparent); }
-  .about-head { padding-right: calc(var(--logo-w) + 2 * var(--gutter)); }
   .about-first .pillar { flex: none; height: auto; aspect-ratio: 4 / 3; }
   .about-first > .row.pillars { height: auto; min-height: 0; } /* each card its own height, one under the other */
   .category-title, .category-projects .tile { grid-column: 1 / -1; }
@@ -798,8 +700,6 @@ html:has(.index-sheet[open]) { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .home.can-dive .dive-track { height: 100svh; }
-  .home .about-first { background: var(--ground); }
   .pillar:is(:hover, :focus-visible) { flex-grow: 1; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
 }

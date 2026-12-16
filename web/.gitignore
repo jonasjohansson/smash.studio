@@ -5,8 +5,6 @@ dist/
 
 # Licensed fonts copied from the library for the identity round: kept out of git.
 identity-dropped/*/fonts/
-# The typography round's library fonts (desktop licences, some trials): on our machines only.
+# The typography round's library fonts (desktop licences, some trials), left on this machine when the round
+# went (2026-12-16): never in git.
 src/typography/fonts/
-
-# The landing's film, made from the project films at each deploy (scripts/reel.mjs).
-src/reel/cases.mp4

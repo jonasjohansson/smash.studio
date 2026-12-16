@@ -1,4 +1,4 @@
-// The lock: the working pages (identity, typography) ask for the password
+// The lock: the working pages (the identity's) ask for the password
 // first, once per browser. It keeps them out of casual view; it is
 // not security (the site is static and its repository public, so anyone who
 // reads the source can read the pages), and only a salted hash of the

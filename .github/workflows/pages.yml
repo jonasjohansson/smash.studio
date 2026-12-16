@@ -34,15 +34,6 @@ jobs:
           key: eleventy-img-${{ github.run_id }}
           restore-keys: eleventy-img-
       - run: npm ci
-      # The landing's film, cut from every project film (scripts/reel.mjs):
-      # made again when a film is added or changed, else the last one kept.
-      - id: reel
-        uses: actions/cache@v4
-        with:
-          path: web/src/reel/cases.mp4
-          key: reel-${{ hashFiles('web/projects/**/*.mp4', 'web/scripts/reel.mjs') }}
-      - if: steps.reel.outputs.cache-hit != 'true'
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null && npm run reel
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

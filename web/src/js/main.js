@@ -1,51 +1,24 @@
-// Landing: a fast, shuffled cut through every project image, seen through the
-// mark. Frames are decoded off the main thread a couple of dozen ahead and
-// drawn to a canvas on the display's own clock, so a cut never waits on a
-// decode; if the next frame is not ready the current one simply holds.
-// At rest, a click dives in by itself (with a modifier, it opens the project
-// on screen, as a link).
-//
-// Scrolling dives into the mark, like the Marvel intro run backwards: the mark
-// comes at you (on a log scale, so every stretch of the approach takes as long)
-// through the gap between the M and the A, until its edges pass the edges of
-// the screen and the pictures fill it, the cut running on all the while (with
-// `land`, it slows instead and stops on one picture); the pictures, further
-// back, grow a little less than the mark does. Reduced motion skips the dive.
-// Landed, scrolling on reads the studio (landing.njk): the picture scrolls
-// away above it. Past the footer the landing starts over: the footer scrolls
-// up off the mark at rest, the film playing in it, and scrolling on dives
-// again, without end. An offering's page runs on into the next offering's in
-// the same way, and a project's into the next project (below).
-// (v2's glass stays a single screen.) Since 2026-12-16 the landing has no
-// dive (DIVE_DEFAULTS.dive): the mark scrolls away as the top of a plain
-// page; the dive's code stays for now.
+// Landing: one project's hero seen through the mark, a different one on each
+// visit (picked in landing.njk), with who SMASH is in rows of the mask along
+// the top and bottom. The mark is the top of a plain page: it scrolls away,
+// the studio comes up under it, and past the footer the mark comes up again
+// and the page starts over, without end. A click on the mark glides on to the
+// studio (with a modifier, it opens the project in the picture, as a link).
+// An offering's page runs on into the next offering's in the same way, and a
+// project's into the next project (below).
 //
 // No switches on the site: the design is settled (Jonas, 2026-12-16: "we
-// dont want any switches on the site", "the design is settled now"). No
-// tweak panel, no keys, no palettes, no colour tester, no switches in the
-// address, and no look of a viewer's own kept in the browser. The type tester
-// (below) runs only on our own machines.
+// dont want any switches on the site", "the design is settled now"). The
+// dive into the mark, the film, the aperture and the glass are gone with
+// them; they are in the history before this.
 
 // The modules come from the same build as this script: its address carries
 // the build's stamp (base.njk), and so do theirs.
 const build = new URL(import.meta.url).search;
 const [
-  { DEFAULTS, UNITS, buildMark, markShape, paintMark, paintInfo, diveFocus, toDataUrl },
-  { GLASS_DEFAULTS, createGlass },
+  { DEFAULTS, buildMark, markShape, paintMark, paintInfo, toDataUrl },
   { createFeed, typeface },
-] = await Promise.all([import(`./mark.js${build}`), import(`./glass.js${build}`), import(`./feed.js${build}`)]);
-
-// The type tester (/typography/tester.js): the typography round's heading and
-// body faces tried on the site's own text, an Aa button (bottom left) for its
-// panel, T and B to step through them. Only on our own machines: the round's
-// fonts are licensed to the desktop, kept out of the repo and off the live site
-// (2026-12-06).
-const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$|\.local$/.test(location.hostname);
-if (LOCAL) {
-  import(`/typography/tester.js${build}`)
-    .then((m) => m.start())
-    .catch((e) => console.error('[type tester]', e));
-}
+] = await Promise.all([import(`./mark.js${build}`), import(`./feed.js${build}`)]);
 
 // What the switches kept in a viewer's browser (the panel's settings, the
 // colour tester's), cleared: the site looks the same for everyone.
@@ -57,81 +30,33 @@ try {
 // The site's mark: thinner slots, rounder bends, square ends set further in
 // than mark.js's own (which the identity pages keep).
 const MARK_DEFAULTS = { ...DEFAULTS, stroke: 12, corner: 16, caps: 'square', inset: 59 };
-
-const AHEAD = 24;
-const PARALLEL = 6;
-const HOLD = 3000; // ms per image just before the dive lands
-// The cut's tempo set by the scroll: at rest, slow, each picture fading into
-// the next; the further into the dive, and the faster the scroll, the quicker,
-// up to the cut's own speed (params.speed), hard cuts. (Jonas, 2026-12-06.)
-const AT_REST = 1700; // ms a picture stays with the page still at the mark
-const FADE = 800; // ms a picture takes to fade in at rest; none once a cut is this quick or quicker:
-const CUT_FROM = 260;
-// Without auto: the dive cuts to another hero by the scroll, one every
-// SCRUB_PX of it (60 was too quick), each at random from those at hand, in
-// and out alike (Jonas, 2026-12-06); past SCRUB_END of the dive, the last
-// stays, to land on. POOL of them are kept decoded, one fetched for each gone.
-const SCRUB_PX = 140;
-const SCRUB_END = 0.85;
-const POOL = 10;
-
-const DIVE_DEFAULTS = {
-  auto: false, // the pictures change by themselves (the tempo below); off, still at rest, a project's hero picked at random as the page opens (landing.njk), and the scroll cuts through the others as it dives in (scrub) (Jonas, 2026-12-06)
-  film: false, // the reel (cut from the project films) behind the mark at all; off, the fast cut of every picture runs all the way
-  videoFromStart: true, // with the film on: play it behind the mark from the start instead of the opening slideshow
-  aperture: false, // on: the opening of /next/ in the dive's place (below), the mark on the grid, opened, not flown into; no switch on the site since 2026-12-16
-  dive: false, // off: no zoom, the mark is the top of a plain page and scrolls away with it, and past the studio it comes up again and the page starts over (for everyone since 2026-12-16, with no switch on the site)
-  length: 2, // screens of scrolling from the mark to the pictures
-  overlap: 0, // screens the page is already scrolling before the dive is through
-  reel: 0.15, // how far into the dive (of its scroll) the reel takes over from the cut
-  vignette: 0.4, // how dark the corners fall once the pictures fill the screen
-  parallax: 1.15, // how much the pictures have grown when the mark has passed
-  land: false, // slow the cut to a stop as the dive goes in, or let it run on
-  light: true, // on the page's ground (white, or warm grey in dark mode), as the projects are
-  info: true, // who SMASH is, in rows of the mask along the top and bottom
+// The landing's: who SMASH is, in rows of the mask along the top and bottom.
+const LANDING = {
+  ...MARK_DEFAULTS,
+  info: true,
   infoSize: 0.03, // each row's height, of the screen's (the room round the whole is a slot's width)
   infoGap: 0.012, // between the rows and the mark
   infoSide: 1, // the room at the sides, in slots: one slot wide, as the mark's yellow lines (Jonas, 2026-12-16; above and below, half)
 };
-
-// SMASH's colours (main.css's own), which the mark is drawn in.
-const SMASH_COLOURS = { ground: '#251a12', ink: '#f3efe8', accent: '#f7be04' };
-const GROUND_DEFAULTS = { ...SMASH_COLOURS };
+const ACCENT = '#f7be04'; // SMASH yellow, main.css's --accent
 
 const stage = document.querySelector('[data-stage]');
-const framesEl = document.getElementById('frames');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const clamp01 = (v) => Math.min(1, Math.max(0, v));
-const lerp = (a, b, t) => a + (b - a) * t;
-const ease = (t) => 0.5 - Math.cos(Math.PI * t) / 2; // the aperture's: even, soft at both ends
-const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-if (stage && framesEl) {
+if (stage) {
   const slide = stage.querySelector('.slide');
   const poster = slide.querySelector('img');
-  const posterSlug = stage.pathname.split('/').at(-2);
   const canvas = document.createElement('canvas');
   slide.append(canvas);
-
-  // v2 draws the mark as liquid glass in WebGL; v1 (and v2 without WebGL 2)
-  // draws it on a 2D canvas, over the picture.
-  const glass = stage.dataset.renderer === 'glass' ? createGlass(canvas) : null;
-  const ctx = glass ? null : canvas.getContext('2d');
-  const mask = glass ? null : document.createElement('canvas');
-  const mctx = mask?.getContext('2d');
-  const dives = stage.dataset.renderer !== 'glass'; // v2 stays one screen, even without WebGL 2
+  const ctx = canvas.getContext('2d');
+  const mask = document.createElement('canvas');
+  const mctx = mask.getContext('2d');
+  const params = LANDING;
   let studio = () => {}; // to the studio, under the logo (below)
-  if (glass) {
-    slide.classList.add('is-glass');
-    poster.decode().then(() => { if (!current) glass.setImage(poster); }).catch(() => {});
-  }
-  // The mark's settings, the same for everyone.
-  const params = glass ? { ...MARK_DEFAULTS, ...GLASS_DEFAULTS, ...GROUND_DEFAULTS } : { ...MARK_DEFAULTS, ...DIVE_DEFAULTS, ...GROUND_DEFAULTS };
 
   let slow = reducedMotion.matches;
   reducedMotion.addEventListener('change', () => {
     slow = reducedMotion.matches;
-    if (!slow) loadMedia();
     fit();
   });
   // The rows' words are in the page (for screen readers too); the email's link
@@ -141,176 +66,49 @@ if (stage && framesEl) {
   const infoIcons = rowEls.map((p) => (p.dataset.icons || '').split(' ').filter(Boolean)); // drawn after the words
   const mails = [...document.querySelectorAll('[data-mail]')]; // links over their painted words
   let infoReady = false; // the typeface has loaded
-  const trackEl = document.querySelector('[data-track]');
+  const spaceEl = document.querySelector('[data-space]'); // the mark's screen, under it
   const loopEl = document.querySelector('[data-loop]'); // past the footer, where the landing starts over
 
   // ---- the mark ---------------------------------------------------------
 
-  let shape = null; // the mark laid out for the current size (v1)
-  let focus = null; // where the dive goes, and how far it zooms
-  let dirty = true; // the canvas needs drawing
-  let maskDirty = true; // and the mark with it (not on every cut)
-  let lastShape = '';
+  let shape = null; // the mark laid out for the current size
+  let current = null; // the picture, once it has decoded
+  let maskDirty = true; // the mark needs drawing again, not only the picture
+  let queued = false;
+  // Draw on the next frame, the mark too when `mark`.
+  const redraw = (mark) => {
+    if (mark) maskDirty = true;
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; render(); });
+  };
+
   function drawMark() {
     const W = slide.clientWidth, H = slide.clientHeight;
-    document.body.classList.toggle('light', params.light);
-    if (glass) {
-      const g = Object.fromEntries(Object.keys(GLASS_DEFAULTS).map((k) => [k, params[k]]));
-      glass.set({ ...g, light: params.light, bg: params.light ? [1, 1, 1] : [0, 0, 0] });
-      const shape = JSON.stringify([params, W, H].map((x, i) => (i ? x : { ...x, ...Object.fromEntries(Object.keys(GLASS_DEFAULTS).map((k) => [k, 0])), speed: 0, paused: 0, light: 0 })));
-      // The distance field only needs rebuilding when the shape changes.
-      if (shape !== lastShape) { lastShape = shape; glass.setMask(buildMark(params, W, H), W, H); }
-      return;
-    }
     shape = markShape(params, W, H);
-    if (!params.info) mails.forEach((m) => { m.hidden = true; });
-    focus = diveFocus(params, shape);
-    ap = aperture() ? placeAperture(W, H) : null; // and the rows of text round it
-    document.body.classList.toggle('is-aperture', !!ap);
-    document.body.classList.toggle('is-flat', flat());
-    // Where the bottom row starts: without the dive, the yellow round the mark is brown by then (main.css).
+    // Where the bottom row starts: the yellow round the mark is brown by then (main.css).
     const contact = shape.rows?.[1];
     if (contact) stage.style.setProperty('--contact', `${contact.y}px`); else stage.style.removeProperty('--contact');
-    document.body.style.setProperty('--dive', ap ? APERTURE_LENGTH : params.length);
     track();
-    frame();
-    dirty = maskDirty = true;
-    // Until the canvas has a picture, the poster is masked with CSS (with the
-    // aperture, not shown: a moment of the ground).
+    redraw(true);
+    // Until the canvas has the picture, the poster is masked with CSS.
     if (!current) {
-      const url = ap ? 'linear-gradient(transparent, transparent)' : toDataUrl(buildMark(params, W, H));
+      const url = toDataUrl(buildMark(params, W, H));
       slide.style.webkitMaskImage = url;
       slide.style.maskImage = url;
     }
-    slide.classList.add('is-set'); // drawn with the viewer's settings
+    slide.classList.add('is-set'); // drawn to the window's size
   }
 
-  // ---- the aperture -----------------------------------------------------
-  // The opening of /next/ (Jonas, 2026-10-15: "the landing page treatment of
-  // the mask, how it changes when zooming in and what it looks like"), in the
-  // dive's place. The original mark (mark.js's own measures, not the site's
-  // thinner slots), its slots as wide as the stems between them (Jonas: "lets
-  // have stems and gaps be same width"), stands on the page's ground, the
-  // whole block across the full width, margin to margin as the rows of text
-  // are (Jonas: "use the full width"), between the rows, at most twice as
-  // tall as its own proportions; the film shows only in its slots. Scrolling, a
-  // screen and a half in all, two things at once:
-  //   1. door (the first quarter): every closed slot end runs out through the
-  //      edge, and the rows of text go;
-  //   2. open (all the way, from the first step: Jonas wants to see the
-  //      stems thin as it zooms): the block grows to the screen's edges as
-  //      its slots widen until they meet, and nothing of the ground is left.
-  // Not with the glass: it dives as before.
-  const PITCH = 52; // slot centre to slot centre, of the block's 552 units
-  const REST = PITCH / 2; // the slots' width at rest: as wide as the stems
-  const MET = PITCH + 2; // and when they meet
-  const APERTURE_LENGTH = 1.5; // screens of scrolling
-  const aperture = () => dives && !glass && params.aperture;
-  const flat = () => dives && !params.dive; // no dive: a plain page (DIVE_DEFAULTS.dive)
-  let ap = null; // the mark's place at rest
-  const probe = document.createElement('div');
-  probe.style.cssText = 'position:absolute;visibility:hidden;height:0';
-  const px = (v) => { probe.style.width = v; document.body.append(probe); const w = probe.getBoundingClientRect().width; probe.remove(); return w; };
-  function placeAperture(W, H) {
-    // What shows, across the screen with a stem's width of ground at each
-    // side, and over, under and between the rows of text and the mark
-    // (Jonas: "the side margins should be same as the stem width", "the
-    // sides and top and bottom"):
-    // upright, the slots (the block's plain edge past them is the ground);
-    // inverted, the whole block (with the slots alone, the edges "seem
-    // cropped"), its plain edges trimmed to a stem's width too.
-    const plain = 42 - REST / 2; // the block's plain edge, past the outer slots, of its 552 units
-    const edge = params.invert ? plain - REST : plain; // of it, unseen at each side
-    const k = W / (UNITS.w - 2 * edge + 2 * REST); // px to the block's unit, across the screen
-    const fx = REST * k, field = W - 2 * fx;
-    const w = UNITS.w * k;
-    // Top to bottom: a stem, a row, a quarter of a stem (Jonas: "the margin
-    // between the sentences and the word sign can be reduced to half", then
-    // "a bit less still, and the letters can just extend": the rows taller by
-    // what the gap gives up), the mark, a quarter of a stem, a row, a stem;
-    // the mark at most twice as tall as its own proportions, and the whole
-    // centred if that leaves room over.
-    const rows = params.info ? shape.rows : [];
-    const gap = fx / 4;
-    for (const r of rows) r.h += fx / 4;
-    const rh = rows.reduce((sum, r) => sum + r.h + gap, 0);
-    const h = Math.max(1, Math.min(H - 2 * fx - rh, (2 * w * UNITS.h) / UNITS.w));
-    let at = (H - h - rh) / 2;
-    if (rows[0]) { rows[0].y = at; at += rows[0].h + gap; }
-    const y = at;
-    if (rows[1]) rows[1].y = y + h + gap;
-    for (const r of rows) { r.x = fx; r.w = field; }
-    return { W, H, w, h, x: fx - (edge * w) / UNITS.w, y, fx, field };
-  }
+  // ---- the page under it --------------------------------------------------
 
-  // The mask at view.door and view.open: the film in the slots, across their
-  // columns, the block growing to the screen. Inverted (A, Jonas: "can i
-  // invert the landing page image mask too?"), the film is in the stems and
-  // the slots are the ground: they thin away instead, as the stems do upright.
-  function paintAperture(c) {
-    const { W, H, w, h, x, y, fx, field } = ap;
-    const { door, open } = view;
-    const inverted = params.invert;
-    c.fillStyle = c.strokeStyle = '#fff';
-    if (open >= 1) { c.fillRect(0, 0, W, H); return; } // the film alone
-    const x0 = lerp(x, -2, open), y0 = lerp(y, -2, open);
-    const bw = lerp(w, W + 4, open), bh = lerp(h, H + 4, open);
-    const stroke = inverted ? REST * (1 - open) : REST + (MET - REST) * open;
-    const p = { ...DEFAULTS, stroke, corner: (10 * stroke) / 20, inset: 42 * (1 - door), fit: 'stretch', padding: 0, info: false };
-    const s = markShape(p, bw, bh);
-    c.save();
-    c.beginPath();
-    c.rect(x0, y0, bw, bh);
-    c.clip();
-    // The film only across the slots' columns until they open, then out to the screen's edges.
-    const cl = lerp(fx, -2, open), cr = lerp(fx + field, W + 2, open);
-    c.beginPath();
-    c.rect(cl, 0, cr - cl, H);
-    c.clip();
-    c.translate(x0, y0);
-    if (inverted) {
-      c.fillRect(0, 0, bw, bh);
-      c.globalCompositeOperation = 'destination-out';
-    }
-    c.lineCap = 'butt';
-    c.lineJoin = s.join;
-    c.lineWidth = s.stroke;
-    c.stroke(new Path2D(s.d));
-    // The same slots with square bends, at the strength of the opening: the
-    // ground outside each S's rounded turn thins away with the bars.
-    if (open > 0 && !inverted) {
-      c.globalAlpha = open;
-      c.lineJoin = 'miter';
-      c.stroke(new Path2D(markShape({ ...p, corner: 0 }, bw, bh).d));
-      c.globalAlpha = 1;
-    }
-    c.beginPath();
-    for (const [dx, dy, r = s.stroke / 2] of s.dots) { c.moveTo(dx + r, dy); c.arc(dx, dy, r, 0, Math.PI * 2); }
-    c.fill();
-    // The outer bars thin from outside too, until they are gone.
-    const edge = inverted ? 0 : 17 * open * s.sx;
-    if (edge > 0) { c.fillRect(0, 0, edge, bh); c.fillRect(bw - edge, 0, edge, bh); }
-    c.restore();
-  }
-
-  // ---- the dive ---------------------------------------------------------
-
-  // Scroll position (0 at the mark, 1 at the pictures), eased toward on each
-  // frame so a mouse wheel's steps glide like a trackpad.
-  let target = 0;
-  let over = 0; // px scrolled past the dive, into the project
-  let under = false; // and the pictures scrolled out of sight: the cut rests
-  const intro = document.querySelector('.about-intro-wrap'); // its headline shows the film
-  const introHead = intro?.querySelector('h2');
+  let under = false; // the mark scrolled out of sight
+  const intro = document.querySelector('.about-intro-wrap');
   const landedLogo = document.querySelector('[data-landed-logo]');
-  const view = { t: 0, e: 0, s: 1, x: 0, y: 0, image: 1, fade: 0, door: 0, open: 0 };
-  // Reveal the logo with the About headline: both start at the fold and
-  // finish together. Keep a pinned interval before the page covers it.
-  // How far the About scrolls up from the fold while the logo comes in:
+  // The logo comes in as the introduction comes up from the fold.
   const logoDistance = (box) => {
-    const headlineEnd = introHead ? introHead.getBoundingClientRect().bottom - box.top : box.height;
     const room = innerHeight - 2 * (landedLogo.offsetTop + landedLogo.offsetHeight);
-    return Math.max(1, Math.min(headlineEnd, room));
+    return Math.max(1, Math.min(box.height, room));
   };
   const syncLogo = (tail) => {
     if (!landedLogo || !intro) return;
@@ -327,274 +125,85 @@ if (stage && framesEl) {
     landedLogo.inert = progress === 0; // over the page now, so never covered (main.css)
   };
 
-  // Where the dive is through: `overlap` screens past the end of the track,
-  // so the page below has begun to scroll up while the mark is still passing.
-  const diveEnd = () => trackEl.offsetHeight - innerHeight + params.overlap * innerHeight;
-  // The height of the studio's foot, its fade into the picture (main.css .about::after).
+  // The height of the studio's foot, its fade into the yellow of the mark
+  // coming up (main.css .about::after).
   const aboutEl = document.querySelector('.about');
   const footFade = () => (aboutEl ? parseFloat(getComputedStyle(aboutEl, '::after').height) || 0 : 0);
-  let diveLength = 0; // px, as track() last measured it
 
   function track() {
-    if (!trackEl) return;
+    if (!spaceEl) return;
     // A screen past the footer is the top of the page again, the same mark at
     // rest on the screen: go there, and whatever was scrolled beyond, on into
-    // the dive. (Instant: main.css scrolls smoothly otherwise.)
+    // the page. (Instant: main.css scrolls smoothly otherwise.)
     const at = loopEl ? loopEl.getBoundingClientRect().top + scrollY : Infinity;
     if (scrollY >= at) scrollTo({ top: scrollY - at, behavior: 'instant' });
-    // The footer going up: under it, the mark at rest again, the film in it.
-    // It was still covered a moment ago, so the dive comes back out at once:
-    // as soon as the studio's foot, which fades into it, comes up (not when
-    // the fade is past, which showed the fade over plain brown and then the
-    // picture all at once: Jonas, 2026-12-06).
+    // The mark lies at the top of the page (main.css) and scrolls away with
+    // it; under the studio's foot it lies again where the page starts over,
+    // so it comes up from below and the jump to the top above lands on it in
+    // place.
     const tail = scrollY + innerHeight > at - footFade();
-    const max = trackEl.offsetHeight - innerHeight;
-    const end = diveEnd();
-    diveLength = end;
-    // At fractional zoom innerHeight is rounded, and the real end can fall a
-    // pixel short: the last pixel counts as the end.
-    target = flat() || tail || end <= 0 ? 0 : scrollY >= end - 1 ? 1 : Math.max(0, scrollY / end);
-    // Without the dive the mark lies at the top of the page (main.css .is-flat)
-    // and scrolls away with it; under the studio's foot it lies again where
-    // the page starts over, so it comes up from below and the jump to the top
-    // above lands on it in place.
-    stage.style.top = flat() && tail ? `${at}px` : '';
-    if (tail && view.t) { view.t = 0; frame(); dirty = maskDirty = true; }
-    // Past the track the film stays where it is, and the studio scrolls up
-    // over it (main.css), until it covers the screen and the headline, which
-    // shows the film through its letters, has gone by.
-    over = tail ? 0 : Math.max(0, scrollY - max);
-    under = over >= innerHeight && !(intro && intro.getBoundingClientRect().bottom > 0); // covered
+    stage.style.top = tail ? `${at}px` : '';
+    // Out of sight once the page has covered the screen.
+    const over = tail ? 0 : Math.max(0, scrollY - (spaceEl.offsetHeight - innerHeight));
+    under = over >= innerHeight && !(intro && intro.getBoundingClientRect().bottom > 0);
     stage.style.visibility = under ? 'hidden' : '';
-    if (!slow && reel && (target > 0 || tail)) wantReel();
     document.body.classList.toggle('is-reading', under);
-    // Only the mark at rest is a link (not as the footer leaves it); once
-    // scrolling in, the pictures are not, and the header and the studio's
-    // line along the bottom go.
-    const leaving = slow || flat() ? scrollY > 0 && !tail : target > 0;
-    stage.inert = leaving || tail;
-    document.body.classList.toggle('is-diving', leaving);
+    // Only the mark at rest is a link (not as the footer leaves it); scrolled,
+    // the line along the bottom goes.
+    const scrolled = scrollY > 0 && !tail;
+    stage.inert = scrolled || tail;
+    document.body.classList.toggle('is-scrolled', scrolled);
     syncLogo(tail);
   }
 
-  // The mark's zoom and offset for the dive at view.t, and the pictures' zoom.
-  function frame() {
-    const e = (view.e = 0.5 - Math.cos(Math.PI * view.t) / 2);
-    document.body.classList.toggle('is-through', view.t >= 0.999);
-    if (ap) {
-      // Reduced motion: the mark at rest, dissolving.
-      const still = slow ? 0 : 1;
-      Object.assign(view, { s: 1, x: 0, y: 0, image: 1, fade: slow ? e : 0 });
-      view.door = still * ease(clamp01(view.t / 0.25));
-      view.open = still * ease(view.t);
-      return;
-    }
-    if (slow) { Object.assign(view, { s: 1, x: 0, y: 0, image: 1, fade: e }); return; }
-    const W = slide.clientWidth, H = slide.clientHeight;
-    const s = Math.exp(e * Math.log(focus.depth));
-    // The focus drifts to the centre of the screen as the mark comes in.
-    view.s = s;
-    view.x = focus.x + (W / 2 - focus.x) * e - s * focus.x;
-    view.y = focus.y + (H / 2 - focus.y) * e - s * focus.y;
-    // A camera moving in on both: the pictures are further back, at a distance
-    // that makes them `parallax` times larger by the time the mark has passed.
-    const z = 1 - 1 / s, zEnd = 1 - 1 / focus.depth;
-    const far = params.parallax > 1 ? (params.parallax * zEnd) / (params.parallax - 1) : Infinity;
-    view.image = far / (far - z) || 1;
-    // The mark is gone well before the end; fade what could be left, so it
-    // never vanishes in one frame. If the gap never opens (slots thicker than
-    // their spacing, or a zoom past the limit), dissolve it over the last stretch.
-    view.fade = smooth(focus.open ? 0.97 : 0.75, 1, view.t);
-  }
+  // ---- the picture --------------------------------------------------------
 
-  // ---- the slideshow ----------------------------------------------------
-
-  // The size the screen's real pixels need: a picture covers it, so a
-  // landscape one on an upright phone is as tall as the screen (as landing.njk).
-  const need = Math.max(innerWidth, innerHeight * 1.5) * Math.min(devicePixelRatio || 1, 3);
-  const size = need > 2000 ? 'x' : need > 1280 ? 'l' : 's';
-  const pool = size === 'x' ? 5 : POOL; // the largest held decoded: fewer of them
-  const frames = JSON.parse(framesEl.textContent).filter(Boolean);
-
-  // Shuffle, then break up runs from the same project.
-  for (let i = frames.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [frames[i], frames[j]] = [frames[j], frames[i]];
-  }
-  for (let i = 1; i < frames.length; i++) {
-    if (frames[i].slug !== frames[i - 1].slug) continue;
-    const k = frames.findIndex((f, n) => n > i && f.slug !== frames[i - 1].slug);
-    if (k > 0) [frames[i], frames[k]] = [frames[k], frames[i]];
-  }
-  // Still, the one picture is the poster's (the same, so the swap from the
-  // poster to the canvas does not show).
-  if (!params.auto) {
-    const at = frames.findIndex((f) => f.slug === posterSlug);
-    if (at > 0) frames.unshift(...frames.splice(at, 1));
-  }
-
-  const reel = params.film ? document.querySelector('[data-reel]') : null; // SMASH's reel, where the dive lands (when on)
-  const videoAtStart = () => dives && reel && params.videoFromStart;
-  // Normally fetched as the dive begins; opening with video requests it at once.
-  const wantReel = () => { if (reel && reel.preload !== 'auto') { reel.preload = 'auto'; reel.load(); } };
-  let onReel = false;
-  const decoded = new Map(); // frame index -> ImageBitmap
-  const pending = new Set();
-  const broken = new Set();
-  let next = 0; // the frame to cut to
-  let current = null; // what is on screen: an ImageBitmap, or the poster
-  let shown = -1; // its frame index
-  let onScreen = ''; // and its project
-  let sharpened = -1; // the frame last swapped for a bigger size
-
-  let atStep = 0; // without auto: the stretch of the dive the picture is for
-  let cursor = 0; // and the next frame to fetch, round the shuffled list
-  const load = () => {
-    if (slow || videoAtStart()) return;
-    if (!params.auto) {
-      // A pool to pick from, not all decoded at once (a few hundred MB).
-      for (let tries = 0; decoded.size + pending.size < pool && pending.size < PARALLEL && tries < frames.length; tries++) {
-        const i = cursor;
-        cursor = (cursor + 1) % frames.length;
-        if (i === shown || decoded.has(i) || pending.has(i) || broken.has(i)) continue;
-        pending.add(i);
-        fetch(frames[i][size])
-          .then((r) => r.blob())
-          .then((blob) => createImageBitmap(blob))
-          .then((bitmap) => decoded.set(i, bitmap))
-          .catch(() => broken.add(i))
-          .finally(() => { pending.delete(i); load(); });
-      }
-      return;
-    }
-    for (let k = 0; k < (params.auto ? AHEAD : 1) && pending.size < PARALLEL; k++) {
-      const i = (next + k) % frames.length;
-      if (decoded.has(i) || pending.has(i) || broken.has(i)) continue;
-      pending.add(i);
-      fetch(frames[i][size])
-        .then((r) => r.blob())
-        .then((blob) => createImageBitmap(blob))
-        .then((bitmap) => decoded.set(i, bitmap))
-        .catch(() => broken.add(i))
-        .finally(() => { pending.delete(i); load(); });
-    }
-  };
-  const loadMedia = () => { if (videoAtStart()) wantReel(); else load(); };
-
-  // The picture going, while the next fades in over it (render).
-  let fading = null; // { from, start, dur }
-  let fadeFor = 0; // ms the next picture fades in, from the tempo (tick)
-  function show(picture, i, slug) {
-    if (current !== picture) {
-      if (fading) fading.from?.close?.();
-      fading = current && fadeFor > 0 && !glass ? { from: current, start: performance.now(), dur: fadeFor } : null;
-      if (!fading && ![...decoded.values()].includes(current)) current?.close?.(); // kept ones stay open
-    }
+  function show(picture) {
     current = picture;
-    shown = i;
-    onScreen = slug;
-    if (slug) stage.href = `/${slug}/`;
-    if (glass) return glass.setImage(picture);
-    dirty = true;
+    redraw();
     if (!slide.classList.contains('is-drawn')) {
       slide.classList.add('is-drawn');
       slide.style.webkitMaskImage = slide.style.maskImage = '';
     }
   }
 
-  // Landed: the picture fills the screen, so fetch it at its biggest (a
-  // phone held upright crops a landscape picture to a third of its width).
-  function sharpen() {
-    const i = shown;
-    if (i < 0 || sharpened === i) return;
-    sharpened = i;
-    const url = frames[i].x;
-    if (!url || url === frames[i][size]) return;
-    fetch(url)
-      .then((r) => r.blob())
-      .then((blob) => createImageBitmap(blob))
-      .then((bitmap) => (shown === i ? show(bitmap, i, frames[i].slug) : bitmap.close()))
-      .catch(() => {});
-  }
-
-  // object-fit: cover, by hand, `zoom` times larger about the centre.
-  function cover(picture, zoom) {
+  // object-fit: cover, by hand.
+  function cover(picture) {
     const cw = canvas.width, ch = canvas.height;
-    const iw = picture.videoWidth || picture.naturalWidth || picture.width;
-    const ih = picture.videoHeight || picture.naturalHeight || picture.height;
-    const scale = Math.max(cw / iw, ch / ih) * zoom;
+    const iw = picture.naturalWidth || picture.width;
+    const ih = picture.naturalHeight || picture.height;
+    const scale = Math.max(cw / iw, ch / ih);
     const w = iw * scale, h = ih * scale;
     ctx.drawImage(picture, (cw - w) / 2, (ch - h) / 2, w, h);
   }
 
   // The picture, then the mark cut out of it: whatever the mask leaves clear
-  // shows the page behind (black, or white with S).
+  // shows the page behind.
   function render() {
     const cw = canvas.width, ch = canvas.height;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cw, ch);
     if (!current) return;
-    // A soft vignette on the pictures and the film once they fill the screen:
-    // none in the mark at rest, coming in as the dive goes through it.
-    if (fading) {
-      const p = Math.min(1, (performance.now() - fading.start) / fading.dur);
-      if (p < 1) {
-        cover(fading.from, view.image);
-        ctx.globalAlpha = p * p * (3 - 2 * p); // eased in and out
-        cover(current, view.image);
-        ctx.globalAlpha = 1;
-        dirty = true; // and again next frame, until it is through
-      } else {
-        fading.from?.close?.();
-        fading = null;
-        cover(current, view.image);
-      }
-    } else cover(current, view.image);
-    const vignette = ap ? 0 : (params.vignette || 0) * view.e;
-    if (vignette > 0) {
-      const v = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.3, cw / 2, ch / 2, Math.hypot(cw, ch) / 2);
-      v.addColorStop(0, 'rgba(0,0,0,0)');
-      v.addColorStop(1, `rgba(0,0,0,${vignette})`);
-      ctx.fillStyle = v;
-      ctx.fillRect(0, 0, cw, ch);
-    }
-    if (view.t >= 1) return; // the mark has passed
+    cover(current);
     if (maskDirty) {
       const dpr = cw / slide.clientWidth;
       mctx.setTransform(1, 0, 0, 1, 0, 0);
       mctx.clearRect(0, 0, cw, ch);
-      mctx.setTransform(dpr * view.s, 0, 0, dpr * view.s, dpr * view.x, dpr * view.y);
-      if (ap) paintAperture(mctx);
-      else paintMark(mctx, shape, params.invert);
-      // With the aperture the rows stay where they are, and go as its ends
-      // open; upright or inverted, the film is in their letters, on the
-      // ground (Jonas, 2026-10-15: not cut out of a band of film).
-      const rows = ap ? 1 - view.door : 1;
-      if (params.info && infoReady && rows > 0) {
-        mctx.globalAlpha = rows;
-        // Taller with the aperture, its letters narrow as far as they need to fill the row.
-        const laid = paintInfo(mctx, shape, infoRows, ap ? false : params.invert, ap ? 0.3 : undefined, infoIcons);
-        mctx.globalAlpha = 1;
-        if (view.t === 0) placeMail(laid);
-      }
-      if (view.fade > 0) {
-        mctx.setTransform(1, 0, 0, 1, 0, 0);
-        mctx.globalAlpha = view.fade;
-        mctx.fillRect(0, 0, cw, ch);
-        mctx.globalAlpha = 1;
-      }
+      mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      paintMark(mctx, shape, params.invert);
+      // The rows wait for their typeface; the pictures show through their letters.
+      if (infoReady) placeMail(paintInfo(mctx, shape, infoRows, params.invert, undefined, infoIcons));
       maskDirty = false;
     }
     ctx.globalCompositeOperation = 'destination-in';
     ctx.drawImage(mask, 0, 0);
-    // Keep the contact line solid while the picture shows through the mark.
+    // The bottom row solid: yellow, on the brown the yellow has faded into.
     const contact = shape.rows[1];
-    if (contact && params.light && !params.invert && !ap && !view.fade) {
+    if (contact) {
       const px = cw / slide.clientWidth;
       ctx.globalCompositeOperation = 'source-atop';
-      // Without the dive, yellow on the brown the yellow has faded into.
-      ctx.fillStyle = flat() ? getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || params.accent : params.ground;
-      ctx.fillRect(0, (view.y + contact.y * view.s) * px - 1, cw, contact.h * view.s * px + 2);
+      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || ACCENT;
+      ctx.fillRect(0, contact.y * px - 1, cw, contact.h * px + 2);
     }
     ctx.globalCompositeOperation = 'source-over';
   }
@@ -632,220 +241,100 @@ if (stage && framesEl) {
   }
 
   const fit = () => {
-    // The 2D canvas carries the mark's edges too, so it goes to 3x on phones.
-    const dpr = Math.min(devicePixelRatio, glass ? 2 : 3);
-    canvas.width = Math.round(slide.clientWidth * dpr);
-    canvas.height = Math.round(slide.clientHeight * dpr);
-    if (mask) { mask.width = canvas.width; mask.height = canvas.height; }
-    if (glass && current) glass.setImage(current);
+    // The canvas carries the mark's edges too, so it goes to 3x on phones.
+    const dpr = Math.min(devicePixelRatio, 3);
+    canvas.width = mask.width = Math.round(slide.clientWidth * dpr);
+    canvas.height = mask.height = Math.round(slide.clientHeight * dpr);
     drawMark();
   };
 
-  // Cut on a whole number of display refreshes, so the rhythm is even:
-  // 75 ms does not divide 60 Hz, and alternating 67/83 ms reads as a stagger.
-  let refresh = 1000 / 60;
-  let prev = 0;
-  let ticks = 0;
-  // How fast the page is scrolling, px per ms, eased off in tick.
-  let speedNow = 0;
-  let lastY = scrollY, lastT = performance.now();
-  addEventListener('scroll', () => {
-    const t = performance.now();
-    const v = Math.abs(scrollY - lastY) / Math.max(1, t - lastT);
-    if (v < 20) speedNow = Math.max(speedNow, v); // not a jump
-    lastY = scrollY; lastT = t;
-  }, { passive: true });
+  // ---- scrolling, and a click on to the studio ----------------------------
 
-  function tick(now) {
-    const dt = prev ? Math.min(now - prev, 50) : 0;
-    if (prev) refresh += (dt - refresh) * 0.05;
-    prev = now;
-
-    if (dives && view.t !== target) {
-      view.t += (target - view.t) * (1 - Math.exp(-dt / 110));
-      if (slow || Math.abs(target - view.t) < 1e-4) view.t = target;
-      frame();
-      dirty = maskDirty = true;
-    }
-
-    // With `land`, the cut slows on a log scale as the dive goes in, and stops
-    // once the scroll reaches the end of the dive (the picture follows a moment
-    // later); without, it runs on at its pace.
-    // The tempo: from AT_REST at the mark down to the cut's own speed, by how far
-    // the dive has gone (on a log scale) and by how fast the page is moving,
-    // whichever is quicker; the scroll's speed eases off when it stops.
-    speedNow *= Math.exp(-dt / 400);
-    const deep = Math.min(1, view.t * 1.6);
-    const byDive = AT_REST * Math.pow(params.speed / AT_REST, deep);
-    const byScroll = AT_REST / (1 + speedNow * 14);
-    const tempo = Math.max(params.speed, Math.min(byDive, byScroll));
-    fadeFor = params.auto && tempo > CUT_FROM ? Math.min(FADE, tempo * 0.55) : 0;
-    const base = shown < 0 ? params.speed : tempo; // off the poster at once
-    const landed = dives && params.land && target >= 1;
-    const hold = landed ? 1 : dives && params.land ? view.e : 0;
-    const every = Math.max(1, Math.round((base * Math.pow(Math.max(1, HOLD / base), hold)) / refresh));
-    if (!slow && !params.auto && !document.hidden && !under && !onReel && !videoAtStart()) {
-      // At rest, the poster's own (the first frame); then a hard cut to one
-      // at random each time the scroll reaches another stretch, the one gone
-      // let go and another fetched for the pool.
-      const step = Math.floor((Math.min(view.t, SCRUB_END) * diveLength) / SCRUB_PX);
-      if (shown < 0) {
-        const bitmap = decoded.get(0);
-        if (bitmap) { show(bitmap, 0, frames[0].slug); if (poster.isConnected) poster.remove(); atStep = step; }
-      } else if (step !== atStep) {
-        const pool = [...decoded.keys()].filter((i) => i !== shown);
-        if (pool.length) {
-          atStep = step;
-          const was = shown;
-          const i = pool[Math.floor(Math.random() * pool.length)];
-          show(decoded.get(i), i, frames[i].slug);
-          decoded.get(was)?.close();
-          decoded.delete(was);
-          load();
-        }
-      }
-    } else if (!slow && params.auto && !document.hidden && !params.paused && !landed && !under && !onReel && !videoAtStart() && ++ticks >= every) {
-      if (broken.has(next)) next = (next + 1) % frames.length;
-      const bitmap = decoded.get(next);
-      if (bitmap) {
-        show(bitmap, next, frames[next].slug);
-        if (poster.isConnected) poster.remove();
-        decoded.delete(next);
-        next = (next + 1) % frames.length;
-        ticks = 0;
-        load();
-      }
-    }
-    if (landed) sharpen();
-
-    // The reel either starts inside the mark or takes over during the dive.
-    // It rests out of sight, and starts over when the slideshow comes back.
-    if (reel && !glass) {
-      const want = !slow && (videoAtStart() || view.t > params.reel);
-      if (want && reel.readyState >= 2 && !onReel) { onReel = true; show(reel, -2, onScreen); }
-      else if (onReel && !want) {
-        onReel = false;
-        reel.pause();
-        reel.currentTime = 0;
-        // Restore a still even when the slideshow is paused or its next image
-        // has not loaded. The poster stays usable after being removed from the DOM.
-        if (poster.complete && poster.naturalWidth) show(poster, -1, posterSlug);
-        else { current = null; shown = -1; dirty = true; }
-        ticks = every;
-        load();
-      }
-      const play = onReel && !under && !document.hidden && (!slow || heard);
-      if (play && reel.paused) reel.play().catch(() => {});
-      else if (!play && !reel.paused) reel.pause();
-      if (onReel && !reel.paused) dirty = true;
-    }
-
-    if (dirty && !glass) { dirty = false; render(); } // render may ask for the next frame (a fade)
-    requestAnimationFrame(tick);
-  }
-
-  if (dives) {
-    // The intro always starts at the mark.
-    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-    stage.setAttribute('aria-label', 'Enter the SMASH studio');
-    document.body.classList.add('can-dive');
-    addEventListener('scroll', track, { passive: true });
-    addEventListener('scrollend', track); // a jump back to the top put off while a fling ran
-    poster.decode().then(() => { if (!current) show(poster, -1, posterSlug); }).catch(() => {});
-    // The rows wait for their typeface rather than flash another.
-    typeface(infoRows.join(' ')).then(() => { infoReady = true; dirty = maskDirty = true; });
-    // A click dives in by itself, as a scroll through the track would, on
-    // until the studio has come up to just under the logo, settled in its
-    // corner over a strip of the film (or, without it, a little past, so the
-    // page below shows its edge); a scroll, touch or key of the
-    // viewer's own takes over. At rest the click is on the mark; part way in,
-    // or as the footer leaves, the mark is inert and the click falls through
-    // to the track or the tail beneath, and from the tail it glides on round
-    // the loop.
-    const settled = () => {
-      if (!landedLogo || !intro) return diveEnd() + innerHeight * 0.2;
-      const box = intro.getBoundingClientRect();
-      return Math.max(diveEnd(), box.top + scrollY - landedLogo.offsetTop);
-    };
-    // The logo on a project's or an offering's page leads here (/#studio):
-    // straight to where a click would have dived to, the studio and its
-    // offerings under the logo.
-    // No dive on the way: the mark is through at once (Jonas, 2026-12-06: a
-    // reload there ran the zoom in a flash).
-    studio = () => { scrollTo({ top: Math.ceil(settled()), behavior: 'instant' }); track(); view.t = target; frame(); dirty = maskDirty = true; };
-    // Settled there, it stays there when the window is resized or zoomed: the
-    // margin, and with it the logo's corner, grows with the width, and the
-    // dive's length with the height, so the scroll left as it was put the
-    // headline off the logo (Jonas, 2026-12-07).
-    let atRest = false;
-    addEventListener('scroll', () => { atRest = Math.abs(scrollY - Math.ceil(settled())) <= 1; }, { passive: true });
-    addEventListener('resize', () => { if (atRest) studio(); });
-    document.addEventListener('click', (e) => {
-      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !trackEl) return;
-      if (!e.target.closest?.('[data-stage], [data-track], [data-loop]')) return;
-      const to = settled();
-      const at = loopEl ? loopEl.getBoundingClientRect().top + scrollY : Infinity;
-      const tail = scrollY + innerHeight > at;
-      if (!tail && scrollY >= to - 1) return;
-      e.preventDefault();
-      glide(Math.ceil(to), tail ? at : 0);
-    });
-
-    // A cursor of its own where a click dives in, as on gentilhomme.com: a
-    // plus in the accent that follows the pointer, so the landing says a click
-    // goes on (Jonas, 2026-12-06). With a mouse only; the pointer's own arrow
-    // comes back over links, the studio and once a click would do nothing.
-    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      const plus = Object.assign(document.createElement('div'), { className: 'dive-cursor' });
-      plus.setAttribute('aria-hidden', 'true');
-      document.body.append(plus);
-      const root = document.documentElement;
-      let x = -100, y = -100, px = x, py = y, shown = false, moving = 0;
-      const wouldDive = () => {
-        const at = loopEl ? loopEl.getBoundingClientRect().top + scrollY : Infinity;
-        return scrollY + innerHeight > at || scrollY < settled() - 1;
-      };
-      const show = (on) => {
-        if (on === shown) return;
-        shown = on;
-        plus.classList.toggle('is-on', on);
-        root.classList.toggle('has-dive-cursor', on);
-      };
-      const follow = () => {
-        px += (x - px) * 0.35;
-        py += (y - py) * 0.35;
-        plus.style.transform = `translate(${px}px, ${py}px)`;
-        moving = Math.abs(x - px) + Math.abs(y - py) > 0.3 ? requestAnimationFrame(follow) : 0;
-      };
-      const update = (target) => {
-        const link = target?.closest?.('a, button, input, select, textarea, label, dialog, [role="dialog"]');
-        show(!!target?.closest?.('[data-stage], [data-track], [data-loop]') && (!link || link.matches('[data-stage]')) && wouldDive());
-      };
-      let last = null;
-      addEventListener('pointermove', (e) => {
-        if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return show(false);
-        if (!shown) { px = e.clientX; py = e.clientY; } // no glide in from where it was hidden
-        x = e.clientX; y = e.clientY; last = e.target;
-        update(last);
-        if (!moving) moving = requestAnimationFrame(follow);
-      }, { passive: true });
-      // The page moves under a still pointer: whether a click dives changes too.
-      addEventListener('scroll', () => { if (last) update(document.elementFromPoint(x, y)); }, { passive: true });
-      document.addEventListener('pointerleave', () => show(false));
-      addEventListener('blur', () => show(false));
-      addEventListener('pointerdown', () => plus.classList.add('is-down'));
-      addEventListener('pointerup', () => plus.classList.remove('is-down'));
-    }
-  }
-
-  // On the reel, a click gives it sound (and, with reduced motion, starts it).
-  let heard = false;
+  // The page always opens at the mark.
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  stage.setAttribute('aria-label', 'Enter the SMASH studio');
+  document.body.classList.add('is-live');
+  addEventListener('scroll', track, { passive: true });
+  addEventListener('scrollend', track); // a jump back to the top put off while a fling ran
+  poster.decode().then(() => show(poster)).catch(() => {});
+  typeface(infoRows.join(' ')).then(() => { infoReady = true; redraw(true); });
+  // A click glides on by itself until the studio has come up to just under
+  // the logo; a scroll, touch or key of the viewer's own takes over. At rest
+  // the click is on the mark; scrolled, or as the footer leaves, the mark is
+  // inert and the click falls through to its screen or the tail beneath, and
+  // from the tail it glides on round the loop.
+  const spaceEnd = () => spaceEl.offsetHeight - innerHeight;
+  const settled = () => {
+    if (!landedLogo || !intro) return spaceEnd() + innerHeight * 0.2;
+    const box = intro.getBoundingClientRect();
+    return Math.max(spaceEnd(), box.top + scrollY - landedLogo.offsetTop);
+  };
+  // The logo on a project's or an offering's page leads here (/#studio):
+  // straight to where a click would have glided to, the studio and its
+  // offerings under the logo.
+  studio = () => { scrollTo({ top: Math.ceil(settled()), behavior: 'instant' }); track(); };
+  // Settled there, it stays there when the window is resized or zoomed: the
+  // margin, and with it the logo's corner, grows with the width, so the
+  // scroll left as it was put the introduction off the logo (Jonas, 2026-12-07).
+  let atRest = false;
+  addEventListener('scroll', () => { atRest = Math.abs(scrollY - Math.ceil(settled())) <= 1; }, { passive: true });
+  addEventListener('resize', () => { if (atRest) studio(); });
   document.addEventListener('click', (e) => {
-    if (!onReel || under || e.target.closest?.('a, button, .about, .cta')) return;
-    heard = true;
-    reel.muted = !reel.muted;
-    if (reel.paused) reel.play().catch(() => {});
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !spaceEl) return;
+    if (!e.target.closest?.('[data-stage], [data-space], [data-loop]')) return;
+    const to = settled();
+    const at = loopEl ? loopEl.getBoundingClientRect().top + scrollY : Infinity;
+    const tail = scrollY + innerHeight > at;
+    if (!tail && scrollY >= to - 1) return;
+    e.preventDefault();
+    glide(Math.ceil(to), tail ? at : 0);
   });
+
+  // A cursor of its own where a click goes on, as on gentilhomme.com: a plus
+  // in the accent that follows the pointer (Jonas, 2026-12-06). With a mouse
+  // only; the pointer's own arrow comes back over links, the studio and once
+  // a click would do nothing.
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const plus = Object.assign(document.createElement('div'), { className: 'plus-cursor' });
+    plus.setAttribute('aria-hidden', 'true');
+    document.body.append(plus);
+    const root = document.documentElement;
+    let x = -100, y = -100, px = x, py = y, shown = false, moving = 0;
+    const wouldGo = () => {
+      const at = loopEl ? loopEl.getBoundingClientRect().top + scrollY : Infinity;
+      return scrollY + innerHeight > at || scrollY < settled() - 1;
+    };
+    const show = (on) => {
+      if (on === shown) return;
+      shown = on;
+      plus.classList.toggle('is-on', on);
+      root.classList.toggle('has-plus-cursor', on);
+    };
+    const follow = () => {
+      px += (x - px) * 0.35;
+      py += (y - py) * 0.35;
+      plus.style.transform = `translate(${px}px, ${py}px)`;
+      moving = Math.abs(x - px) + Math.abs(y - py) > 0.3 ? requestAnimationFrame(follow) : 0;
+    };
+    const update = (target) => {
+      const link = target?.closest?.('a, button, input, select, textarea, label, dialog, [role="dialog"]');
+      show(!!target?.closest?.('[data-stage], [data-space], [data-loop]') && (!link || link.matches('[data-stage]')) && wouldGo());
+    };
+    let last = null;
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return show(false);
+      if (!shown) { px = e.clientX; py = e.clientY; } // no glide in from where it was hidden
+      x = e.clientX; y = e.clientY; last = e.target;
+      update(last);
+      if (!moving) moving = requestAnimationFrame(follow);
+    }, { passive: true });
+    // The page moves under a still pointer: whether a click goes on changes too.
+    addEventListener('scroll', () => { if (last) update(document.elementFromPoint(x, y)); }, { passive: true });
+    document.addEventListener('pointerleave', () => show(false));
+    addEventListener('blur', () => show(false));
+    addEventListener('pointerdown', () => plus.classList.add('is-down'));
+    addEventListener('pointerup', () => plus.classList.remove('is-down'));
+  }
 
   // From the tail, `wrap` is where the loop starts over: the glide begins that
   // far before the top and passes through it, as the scroll would.
@@ -873,8 +362,6 @@ if (stage && framesEl) {
   }
   fit();
   addEventListener('resize', fit);
-  loadMedia();
-  requestAnimationFrame(tick);
   // The way home (index.njk) is /#studio, but the address stays plain (Jonas,
   // 2026-12-07): the hash only says where to land, and goes once it has. From
   // the landing's own index it comes as a change of hash, the index open.
@@ -1121,10 +608,8 @@ if (own) {
 // The other pages. An offering's opens on its picture seen through the mark,
 // drawn to the picture's size, as on the landing.
 if (!stage) {
-  const params = { ...MARK_DEFAULTS, ...DIVE_DEFAULTS, ...GROUND_DEFAULTS };
-  const marked = document.querySelector('[data-mark]');
   const drawOne = (el) => {
-    el.style.webkitMaskImage = el.style.maskImage = toDataUrl(buildMark({ ...params, info: false }, el.clientWidth, el.clientHeight));
+    el.style.webkitMaskImage = el.style.maskImage = toDataUrl(buildMark({ ...MARK_DEFAULTS, info: false }, el.clientWidth, el.clientHeight));
     el.classList.add('is-set');
   };
   const draw = () => document.querySelectorAll('[data-mark]').forEach(drawOne);
@@ -1211,8 +696,7 @@ if (!stage) {
   }
 }
 
-// Back to top, without leaving #top in the address. On the landing it flies
-// back out through the mark.
+// Back to top, without leaving #top in the address.
 document.addEventListener('click', (e) => {
   if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !e.target.closest?.('[data-top]')) return;
   e.preventDefault();

@@ -11,7 +11,7 @@
 //
 // buildMark() returns an SVG sized to the box it will mask, so strokes keep a
 // true width however far the mark is stretched. paintMark() draws the same
-// shape on a canvas, where it stays sharp at any zoom (the landing's dive).
+// shape on a canvas, where it stays sharp at any size.
 //
 // With `info`, a row of text runs along the top and one along the bottom, as
 // on svartljus.se: part of the mask, the pictures showing through the letters,
@@ -379,33 +379,6 @@ export function paintInfo(ctx, shape, texts, invert, least = 0.8, icons = []) {
     out[i] = { x: box.x + m.left * scale, y: top, h: m.height, scale, font: `${size}px ${INFO_FONT}`, text, icons: placed };
   });
   return out;
-}
-
-/**
- * Where the landing's dive goes, in px of the laid-out mark: into the picture
- * between the M and the A, at the very centre of the mark; inverted, down the
- * middle of the M's last slot. `depth` is the zoom at which the edges of that
- * gap (or slot) have passed the edges of the screen, once the dive has brought
- * it to the centre; `open` is false when no zoom up to the limit gets there.
- */
-export function diveFocus(p, shape) {
-  const { W, H, bx, by, bh, sx, sy } = shape;
-  if (shape.outline) {
-    // Into the widest stem nearest the gap between the M and the A, where the
-    // picture shows all the way up; inverted, through that gap itself.
-    const { gaps, stems, h } = shape.outline, mid = gaps[1] ? (gaps[1][0] + gaps[1][1]) / 2 : shape.outline.w / 2;
-    const near = ([a, b]) => Math.abs((a + b) / 2 - mid);
-    const best = stems.reduce((q, r) => (!q || r[1] - r[0] > q[1] - q[0] + 1 || (r[1] - r[0] > q[1] - q[0] - 1 && near(r) < near(q)) ? r : q), null);
-    const [a, b] = p.invert || !best ? gaps[1] ?? [0, 0] : best;
-    const half = (b - a) / 2;
-    const depth = Math.max(W / 2 / (Math.max(0.5, half) * sx), H / bh) * 1.03;
-    return { x: bx + ((a + b) / 2) * sx, y: by + (h / 2) * sy, depth: Math.min(400, depth), open: half > 0 && depth <= 400 };
-  }
-  const x = p.invert ? column(p, 4) : (column(p, 4) + column(p, 5)) / 2;
-  const gap = p.invert ? p.stroke / 2 : (PITCH * p.columns - p.stroke) / 2;
-  // The gap runs the block's full height; above and below it is ground.
-  const depth = Math.max(W / 2 / (Math.max(0.5, gap) * sx), p.invert ? 1 : H / bh) * 1.03;
-  return { x: bx + x * sx, y: by + (UNITS.h / 2) * sy, depth: Math.min(400, depth), open: gap > 0 && depth <= 400 };
 }
 
 export const toDataUrl = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
