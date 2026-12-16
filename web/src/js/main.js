@@ -16,7 +16,9 @@
 // up off the mark at rest, the film playing in it, and scrolling on dives
 // again, without end. An offering's page runs on into the next offering's in
 // the same way, and a project's into the next project (below).
-// (v2's glass stays a single screen.)
+// (v2's glass stays a single screen.) The dive is off by default since
+// 2026-12-16 (DIVE_DEFAULTS.dive): the mark scrolls away as the top of a
+// plain page; ?dive=1 brings it back.
 //
 // Keys on the landing page: H opens the tweak panel (the mark is drawn from
 // parameters, see mark.js), A inverts the mask, S swaps black for white.
@@ -85,7 +87,7 @@ const DIVE_DEFAULTS = {
   film: false, // the reel (cut from the project films) behind the mark at all; off, the fast cut of every picture runs all the way
   videoFromStart: true, // with the film on: play it behind the mark from the start instead of the opening slideshow
   aperture: false, // on: the opening of /next/ in the dive's place (below), the mark on the grid, opened, not flown into
-  dive: true, // off: no zoom, the mark is the top of a plain page and scrolls away with it, and past the studio it comes up again and the page starts over (to try, Jonas, 2026-12-15; ?dive=0 or H)
+  dive: false, // off: no zoom, the mark is the top of a plain page and scrolls away with it, and past the studio it comes up again and the page starts over (the default since Jonas, 2026-12-16; ?dive=1 or H brings the zoom back)
   length: 2, // screens of scrolling from the mark to the pictures
   overlap: 0, // screens the page is already scrolling before the dive is through
   reel: 0.15, // how far into the dive (of its scroll) the reel takes over from the cut
@@ -218,13 +220,13 @@ function stored(key) {
   }
 }
 paintGround(stored('smash-mark'));
-// ?dive=0: the landing without the dive (DIVE_DEFAULTS.dive), kept in this
-// browser; ?dive=1 goes back.
+// ?dive=1: the landing with the dive (off by default, DIVE_DEFAULTS.dive),
+// kept in this browser; ?dive=0 goes back.
 {
   const q = new URLSearchParams(location.search).get('dive');
   if (q === '0' || q === '1') {
     const s = stored('smash-mark');
-    if (q === '0') s.dive = false; else delete s.dive;
+    if (q === '1') s.dive = true; else delete s.dive;
     delete s.fade; // the fades tried on 2026-12-16, now settled
     try { localStorage.setItem('smash-mark', JSON.stringify(s)); } catch {}
   }
