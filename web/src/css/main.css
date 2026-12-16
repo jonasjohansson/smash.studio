@@ -21,9 +21,8 @@
 :root {
   --logo-w: clamp(48px, 3.4vw, 64px);
   --logo-top: max(16px, var(--margin), env(safe-area-inset-top));
-  /* A dark, warm brown with light text, in light and dark mode alike (the H
-     panel can set another, ?palette= too); SMASH yellow round the mark on the
-     landing. */
+  /* A dark, warm brown with light text, in light and dark mode alike; SMASH
+     yellow round the mark on the landing. */
   color-scheme: dark;
   --black: #251a12; /* a richer brown than the greyish #1f1915 (Jonas, 2026-12-06) */
   --bg: var(--black);
@@ -32,8 +31,8 @@
   --line: rgb(243 239 232 / 0.14);
   --ground: var(--black); /* the projects' ground */
   --tile: #31231a; /* a picture's place while it loads */
-  --over: var(--accent); /* words over a picture: the accent, SMASH yellow on a light ground (main.js) */
-  --accent: #f7be04; /* SMASH yellow, back (Jonas, 2026-12-06); the soft warm white tried in its place, #ece5d8, is a palette in the colour tester */
+  --over: var(--accent); /* words over a picture */
+  --accent: #f7be04; /* SMASH yellow, back (Jonas, 2026-12-06) */
   --page: #101016; /* neutral base for projects without a chosen background */
   --page-tint: 32%; /* how much of the project's own colour it takes */
   --on-accent: #111; /* type on the accent */
@@ -96,17 +95,6 @@ b, strong { font-weight: inherit; }
   padding-inline: var(--margin);
 }
 [style*="--span"] { grid-column: var(--start) / span var(--span); }
-
-.grid-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-.grid-overlay span { background: rgb(255 0 60 / 0.07); border-inline: 1px solid rgb(255 0 60 / 0.18); }
-.show-grid .grid-overlay { opacity: 1; }
 
 /* ---- grain ----------------------------------------------------------- */
 
@@ -366,9 +354,6 @@ body::after {
 .team-head { grid-column: 1 / -1; margin: 0; font: 400 clamp(44px, 6.4vw, 104px) / 0.966 var(--display); text-transform: uppercase; color: var(--accent); }
 .team-list { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px) var(--gutter); margin: 0; padding: 0; list-style: none; }
 .team-list > li { position: relative; }
-/* The portraits divide their own span into thirds; cyan guides stay local
-   to those columns while the page's 12-column guides remain red. */
-.show-grid .team-list > li::after { content: ""; position: absolute; inset: 0; z-index: 1; border-inline: 1px solid rgb(60 220 230 / 0.45); pointer-events: none; }
 .person { display: block; }
 .person-picture { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 5 / 7; overflow: hidden; border-radius: var(--radius); background: var(--tile); }
 .person-picture picture { position: absolute; inset: 0; }
@@ -462,8 +447,6 @@ body::after {
 /* Balance the visual weight: tall marks get more height than long wordmarks.
    All remain light on the studio's brown, with room around each logo. */
 .client img { display: block; width: auto; max-width: 78%; height: calc(clamp(26px, 3vw, 50px) * pow(var(--ratio, 3) / 3, -0.35)); object-fit: contain; filter: brightness(0) invert(0.95); }
-.is-light { color-scheme: light; }
-.is-light .client img { filter: brightness(0); opacity: 0.85; } /* dark on a light ground */
 @media (max-width: 1100px) {
   .clients-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
@@ -514,13 +497,9 @@ html::-webkit-scrollbar { display: none; }
 .info-mail { position: fixed; z-index: 10; color: transparent; overflow: hidden; }
 .info-mail:focus-visible { outline: 2px solid var(--black); outline-offset: 4px; }
 .home.is-diving .info-mail { visibility: hidden; }
-/* S: black round the mark instead of yellow. (A, invert, is drawn into the mask.) */
-.home.light:not(.is-reading, .is-through) { background: var(--accent); } /* round the mark the landing is the accent (S: black); the page itself is brown */
+.home.light:not(.is-reading, .is-through) { background: var(--accent); } /* round the mark the landing is the accent; the page itself is brown */
 /* The aperture (main.js): the mark stands on the page's own ground. */
 .home.is-aperture:not(.is-reading, .is-through) { background: var(--ground); }
-/* H: the tweak panel, above the full-screen link. */
-/* The tweak panel (H) stays put while the page scrolls, and scrolls itself if taller than the screen. */
-.tweak { position: fixed !important; z-index: 100; top: 12px !important; right: 12px !important; width: 280px !important; max-height: calc(100svh - 24px); overflow-y: auto; }
 
 .site-footer {
   align-items: center;
@@ -674,7 +653,7 @@ html::-webkit-scrollbar { display: none; }
 .project {
   --row-gap: clamp(36px, 5.8vw, 104px);
   --prose: clamp(22px, 2.2vw, 36px);
-  --link: var(--link-fixed, var(--accent));
+  --link: var(--accent);
 }
 .project-lead { padding-block: clamp(24px, 3vw, 54px); }
 .project-lead + .row { margin-top: 0; }

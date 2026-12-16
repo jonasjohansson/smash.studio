@@ -17,15 +17,14 @@
 // again, without end. An offering's page runs on into the next offering's in
 // the same way, and a project's into the next project (below).
 // (v2's glass stays a single screen.) Since 2026-12-16 the landing has no
-// dive for anyone (DIVE_DEFAULTS.dive): the mark scrolls away as the top of a
-// plain page, and no switch on the site brings the zoom back (Jonas: "we
-// dont want any switches on the site"); its code stays for now.
+// dive (DIVE_DEFAULTS.dive): the mark scrolls away as the top of a plain
+// page; the dive's code stays for now.
 //
-// Keys on the landing page: H opens the tweak panel (the mark is drawn from
-// parameters, see mark.js), A inverts the mask, S swaps black for white.
-// Anywhere: G shows the grid, C steps through the colour palettes, D puts
-// the type's colour in the accent's place, and T and B step through the
-// typography round's heading and body faces (the type tester).
+// No switches on the site: the design is settled (Jonas, 2026-12-16: "we
+// dont want any switches on the site", "the design is settled now"). No
+// tweak panel, no keys, no palettes, no colour tester, no switches in the
+// address, and no look of a viewer's own kept in the browser. The type tester
+// (below) runs only on our own machines.
 
 // The modules come from the same build as this script: its address carries
 // the build's stamp (base.njk), and so do theirs.
@@ -42,25 +41,18 @@ const [
 // fonts are licensed to the desktop, kept out of the repo and off the live site
 // (2026-12-06).
 const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$|\.local$/.test(location.hostname);
-const tester = LOCAL
-  ? import(`/typography/tester.js${build}`)
+if (LOCAL) {
+  import(`/typography/tester.js${build}`)
     .then((m) => m.start())
-    .catch((e) => { console.error('[type tester]', e); return null; })
-  : null;
+    .catch((e) => console.error('[type tester]', e));
+}
 
-// The colour tester (colours.js): the site's colours tried on its pages, a
-// round button beside the Aa. On our own machines, and anywhere with ?colours=1
-// (kept in this browser; ?colours=0 puts it away). It works on the H panel's
-// colours (`colourState`, set where those are read, below).
-const COLOURS_ON = (() => {
-  const q = new URLSearchParams(location.search).get('colours');
-  try {
-    if (q === '0') localStorage.removeItem('smash-colours-on');
-    else if (q !== null) localStorage.setItem('smash-colours-on', '1');
-    return LOCAL || localStorage.getItem('smash-colours-on') === '1';
-  } catch { return LOCAL; }
-})();
-let colourState = null; // { params, save }
+// What the switches kept in a viewer's browser (the panel's settings, the
+// colour tester's), cleared: the site looks the same for everyone.
+try {
+  for (const k of ['smash-mark', 'smash-mark-v2', 'smash-colours-on', 'smash-colours-open']) localStorage.removeItem(k);
+  sessionStorage.removeItem('smash-pane');
+} catch {}
 
 // The site's mark: thinner slots, rounder bends, square ends set further in
 // than mark.js's own (which the identity pages keep).
@@ -95,188 +87,20 @@ const DIVE_DEFAULTS = {
   vignette: 0.4, // how dark the corners fall once the pictures fill the screen
   parallax: 1.15, // how much the pictures have grown when the mark has passed
   land: false, // slow the cut to a stop as the dive goes in, or let it run on
-  light: true, // on the page's ground (white, or warm grey in dark mode), as the projects are (S)
+  light: true, // on the page's ground (white, or warm grey in dark mode), as the projects are
   info: true, // who SMASH is, in rows of the mask along the top and bottom
   infoSize: 0.03, // each row's height, of the screen's (the room round the whole is a slot's width)
   infoGap: 0.012, // between the rows and the mark
   infoSide: 1, // the room at the sides, in slots: one slot wide, as the mark's yellow lines (Jonas, 2026-12-16; above and below, half)
 };
 
-// The page's colours, from the tweak panel (H): a palette of a ground (the
-// page's background), the type on it and an accent, on every page. SMASH's
-// own is main.css's; the others are to try. D puts the type's colour in the
-// accent's place; C steps through the palettes, those kept in the panel too,
-// and ?palette=<name> in the address picks one and keeps it (?palette=smash
-// goes back). And the film grain over it all, stronger on the ground than over
-// the mark.
-// SMASH's own is the brown and yellow again (2026-12-05, Jonas). The grays of
-// the CM.SUPPLY period (charcoal and concrete with lavender, coral, lime or
-// blue-gray) were taken out on 2026-12-06 (Jonas).
-// (SMASH yellow again, 2026-12-06; the soft warm white tried in its place is a palette of its own.)
+// SMASH's colours (main.css's own), which the mark is drawn in.
 const SMASH_COLOURS = { ground: '#251a12', ink: '#f3efe8', accent: '#f7be04' };
-const PALETTES = {
-  smash: { name: 'Brown · Yellow', ...SMASH_COLOURS },
-  'brown-white': { name: 'Brown · Warm white', ground: '#251a12', ink: '#f3efe8', accent: '#ece5d8' },
-  night: { name: 'Night', ground: '#0e0e0e', ink: '#f3efe8', accent: '#f7be04' },
-  signal: { name: 'Signal', ground: '#141211', ink: '#f3efe8', accent: '#ff4d2e' },
-  acid: { name: 'Acid', ground: '#1b1f17', ink: '#ece9dc', accent: '#c8f000' },
-  ultramarine: { name: 'Ultramarine', ground: '#0f1633', ink: '#eef0f7', accent: '#f7be04' },
-  plum: { name: 'Plum', ground: '#221520', ink: '#f5ece6', accent: '#ff8fb1' },
-  paper: { name: 'Paper', ground: '#f3efe8', ink: '#1a1715', accent: '#e2462c', page: '#ebe5da' },
-  concrete: { name: 'Concrete', ground: '#d9d6cf', ink: '#161616', accent: '#1f3cff', page: '#cfccc5' },
-  // Light ones to try against the dark (Jonas, 2026-12-06): a ground, the
-  // text and accent on it, and a project page a shade deeper than the ground.
-  'light-black': { name: 'Light · Paper · Black', ground: '#f3efe8', ink: '#1a1715', accent: '#1a1715', page: '#ebe5da' },
-  'light-yellow': { name: 'Light · Paper · Yellow', ground: '#f3efe8', ink: '#1a1715', accent: '#f7be04', page: '#ebe5da' },
-  'light-white': { name: 'Light · White · Black', ground: '#ffffff', ink: '#111111', accent: '#111111', page: '#f2f2f2' },
-  mono: { name: 'Mono', ground: '#000000', ink: '#ffffff', accent: '#ffffff' },
-};
-// A project's page (its own ground, and how much of the project's colour it
-// takes) and the links' colour (each project's own, or one for all): main.css's,
-// set otherwise only by the colour tester (colours.js).
-const PAGE_COLOURS = { page: '#101016', pageTint: 32, linkOwn: true, link: '#f7be04' };
-const GROUND_DEFAULTS = { palette: 'smash', ...SMASH_COLOURS, ...PAGE_COLOURS, kept: [], whiteAccent: false, grain: 0.08, grainGround: 0.14 };
-
-const isHex = (c) => /^#[0-9a-f]{6}$/i.test(c ?? '');
-const rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)).join(' ');
-const lum = (c) => rgb(c).split(' ').map((v) => v / 255)
-  .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-  .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
-// Light enough that black type reads better on it than white (WCAG contrast):
-// so black on the light accents.
-const isLight = (c) => (lum(c) + 0.05) / 0.05 >= 1.05 / (lum(c) + 0.05);
-
-// The palettes to pick from: the ones above, then those kept in the panel.
-const paletteList = (p) => [
-  ...Object.entries(PALETTES).map(([value, c]) => ({ value, ...c })),
-  ...(p.kept || []).map((c, i) => ({ value: `kept-${i}`, name: `kept ${i + 1}`, ...c })),
-];
-function usePalette(p, value) {
-  const it = paletteList(p).find((x) => x.value === value);
-  if (it) Object.assign(p, { palette: value, ground: it.ground, ink: it.ink, accent: it.accent, page: it.page ?? PAGE_COLOURS.page });
-}
-function stepPalette(p, dir) {
-  const list = paletteList(p);
-  const i = list.findIndex((x) => x.value === p.palette);
-  usePalette(p, list[i < 0 ? (dir > 0 ? 0 : list.length - 1) : (i + dir + list.length) % list.length].value);
-}
-
-function paintGround(p) {
-  const root = document.documentElement.style;
-  // (Told to the colour tester, so its panel follows C and the H panel.)
-  queueMicrotask(() => document.dispatchEvent(new CustomEvent('smash:colours')));
-  if (isHex(p?.page) && p.page.toLowerCase() !== PAGE_COLOURS.page) root.setProperty('--page', p.page); else root.removeProperty('--page');
-  if (typeof p?.pageTint === 'number' && p.pageTint !== PAGE_COLOURS.pageTint) root.setProperty('--page-tint', `${p.pageTint}%`); else root.removeProperty('--page-tint');
-  if (p?.linkOwn === false && isHex(p.link)) root.setProperty('--link-fixed', p.link); else root.removeProperty('--link-fixed');
-  for (const [k, v] of [['grain', '--grain'], ['grainGround', '--grain-ground']]) {
-    if (typeof p?.[k] === 'number') root.setProperty(v, p[k]);
-    else root.removeProperty(v);
-  }
-  const [ground, ink, accent] = ['ground', 'ink', 'accent'].map((k) => (isHex(p?.[k]) ? p[k].toLowerCase() : SMASH_COLOURS[k]));
-  // A light ground: light controls, dark client logos, and SMASH yellow for
-  // the words over pictures (an accent as dark as the text would vanish there).
-  const light = isLight(ground);
-  document.documentElement.classList.toggle('is-light', light);
-  if (light) root.setProperty('--over', '#f7be04'); else root.removeProperty('--over');
-  const shown = p?.whiteAccent ? ink : accent;
-  const meta = document.querySelectorAll('meta[name="theme-color"]');
-  if (ground === SMASH_COLOURS.ground && ink === SMASH_COLOURS.ink && shown === SMASH_COLOURS.accent) {
-    for (const k of ['--bg', '--ground', '--ink', '--muted', '--line', '--tile', '--accent', '--on-accent']) root.removeProperty(k);
-    meta.forEach((m) => m.content = m.dataset.content ?? m.content);
-    return;
-  }
-  root.setProperty('--bg', ground);
-  root.setProperty('--ground', ground);
-  root.setProperty('--ink', ink);
-  root.setProperty('--muted', `rgb(${rgb(ink)} / 0.55)`);
-  root.setProperty('--line', `rgb(${rgb(ink)} / 0.14)`);
-  root.setProperty('--tile', `color-mix(in oklab, ${ground}, ${ink} 8%)`);
-  root.setProperty('--accent', shown);
-  root.setProperty('--on-accent', isLight(shown) ? '#111' : '#fff');
-  meta.forEach((m) => { m.dataset.content ??= m.content; m.content = ground; });
-}
-
-// Settings as stored: only what differs from the defaults. Before palettes, a
-// background of one's own was a switch and a colour, the type turning dark or
-// light to suit it.
-function stored(key) {
-  try {
-    const s = JSON.parse(localStorage.getItem(key) || '{}');
-    if ('ownGround' in s) {
-      if (s.ownGround && isHex(s.ground)) Object.assign(s, { palette: 'custom', ink: isLight(s.ground) ? '#111111' : SMASH_COLOURS.ink });
-      else delete s.ground;
-      delete s.ownGround;
-    }
-    // The landing's variants are no longer the viewer's to switch (2026-12-16).
-    delete s.dive; delete s.aperture; delete s.fade;
-    return s;
-  } catch { return {}; }
-}
-// ?palette=<name>: that palette, kept for the pages after (the landing's store).
-{
-  const name = new URLSearchParams(location.search).get('palette');
-  if (name && PALETTES[name]) {
-    const s = stored('smash-mark');
-    if (name === 'smash') for (const k of ['palette', 'ground', 'ink', 'accent']) delete s[k];
-    else Object.assign(s, { palette: name, ground: PALETTES[name].ground, ink: PALETTES[name].ink, accent: PALETTES[name].accent });
-    try { localStorage.setItem('smash-mark', JSON.stringify(s)); } catch {}
-  }
-}
-paintGround(stored('smash-mark'));
-
-// The Palette folder, in both panels: a palette picked from the list sets the
-// three colours, and changing one of them makes them the viewer's own
-// ('custom'), which Keep adds to the list. `changed` paints and saves.
-function addPalette(pane, params, changed) {
-  const f = pane.addFolder({ title: 'Palette' });
-  let quiet = false; // the panel catching up, not the viewer
-  const sync = () => { quiet = true; pane.refresh(); quiet = false; };
-  let list = null;
-  const addList = () => {
-    list?.dispose();
-    const options = Object.fromEntries([...paletteList(params).map((x) => [x.name, x.value]), ['custom', 'custom']]);
-    list = f.addBinding(params, 'palette', { label: 'palette (C)', options, index: 0 });
-    list.on('change', (e) => {
-      if (quiet || e.value === 'custom') return;
-      usePalette(params, e.value);
-      sync();
-      changed();
-    });
-  };
-  addList();
-  for (const [k, label] of [['ground', 'background'], ['ink', 'text'], ['accent', 'accent']]) {
-    f.addBinding(params, k, { label }).on('change', () => {
-      if (quiet) return;
-      if (params.palette !== 'custom') { params.palette = 'custom'; sync(); }
-      changed();
-    });
-  }
-  f.addBinding(params, 'whiteAccent', { label: 'accent is text (D)' }).on('change', changed);
-  f.addButton({ title: 'Keep palette' }).on('click', () => {
-    params.kept = [...(params.kept || []), { ground: params.ground, ink: params.ink, accent: params.accent }];
-    params.palette = `kept-${params.kept.length - 1}`;
-    addList();
-    changed();
-  });
-  f.addButton({ title: 'Forget kept palettes' }).on('click', () => {
-    if (params.palette.startsWith('kept-')) params.palette = 'custom';
-    params.kept = [];
-    addList();
-    changed();
-  });
-  f.addButton({ title: 'Copy palette' }).on('click', () => navigator.clipboard?.writeText(JSON.stringify({ ground: params.ground, ink: params.ink, accent: params.accent }, null, 2)));
-  return addList; // after a reset, the list again
-}
-
-
-// The tweak panel stays open from page to page, once opened (for this tab).
-const paneWasOpen = () => { try { return sessionStorage.getItem('smash-pane') === '1'; } catch { return false; } };
-const remember = (open) => { try { open ? sessionStorage.setItem('smash-pane', '1') : sessionStorage.removeItem('smash-pane'); } catch {} };
+const GROUND_DEFAULTS = { ...SMASH_COLOURS };
 
 const stage = document.querySelector('[data-stage]');
 const framesEl = document.getElementById('frames');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const typing = (e) => e.target.closest?.('input, select, textarea, [contenteditable], dialog');
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const ease = (t) => 0.5 - Math.cos(Math.PI * t) / 2; // the aperture's: even, soft at both ends
@@ -301,18 +125,8 @@ if (stage && framesEl) {
     slide.classList.add('is-glass');
     poster.decode().then(() => { if (!current) glass.setImage(poster); }).catch(() => {});
   }
-  const STORE = glass ? 'smash-mark-v2' : 'smash-mark';
-  const BASE = glass ? { ...MARK_DEFAULTS, ...GLASS_DEFAULTS, ...GROUND_DEFAULTS } : { ...MARK_DEFAULTS, ...DIVE_DEFAULTS, ...GROUND_DEFAULTS };
-
-  // Settings are a per-viewer convenience; the page works without them.
-  const params = { ...BASE, ...stored(STORE) };
-  // Only what differs from the defaults is kept, so a default changed later
-  // still reaches whoever has not touched that setting.
-  const save = () => {
-    const changed = Object.fromEntries(Object.entries(params).filter(([k, v]) => v !== BASE[k]));
-    try { localStorage.setItem(STORE, JSON.stringify(changed)); } catch {}
-  };
-  colourState = { params, save };
+  // The mark's settings, the same for everyone.
+  const params = glass ? { ...MARK_DEFAULTS, ...GLASS_DEFAULTS, ...GROUND_DEFAULTS } : { ...MARK_DEFAULTS, ...DIVE_DEFAULTS, ...GROUND_DEFAULTS };
 
   let slow = reducedMotion.matches;
   reducedMotion.addEventListener('change', () => {
@@ -1027,7 +841,7 @@ if (stage && framesEl) {
   // On the reel, a click gives it sound (and, with reduced motion, starts it).
   let heard = false;
   document.addEventListener('click', (e) => {
-    if (!onReel || under || e.target.closest?.('a, button, .about, .cta, .tweak')) return;
+    if (!onReel || under || e.target.closest?.('a, button, .about, .cta')) return;
     heard = true;
     reel.muted = !reel.muted;
     if (reel.paused) reel.play().catch(() => {});
@@ -1072,113 +886,6 @@ if (stage && framesEl) {
   };
   fromHash();
   addEventListener('hashchange', fromHash);
-
-  // ---- the tweak panel (H) -------------------------------------------------
-
-  let pane = null;
-  if (paneWasOpen()) openPane();
-
-  async function openPane() {
-    const { Pane } = await import('https://cdn.jsdelivr.net/npm/tweakpane@4.0.5/dist/tweakpane.min.js');
-    pane = new Pane({ title: glass ? 'SMASH v2' : 'SMASH' });
-    pane.element.parentElement.classList.add('tweak');
-    const change = () => { drawMark(); loadMedia(); save(); };
-    let relist = () => {};
-    pane.addButton({ title: 'Reset all settings' }).on('click', () => {
-      try { localStorage.removeItem(STORE); } catch {}
-      Object.assign(params, BASE);
-      relist();
-      pane.refresh();
-      paintGround(params);
-      drawMark();
-      loadMedia();
-    });
-    if (dives) pane.addBinding(params, 'film', { label: 'film (needs a reload)' });
-    if (dives) pane.addBinding(params, 'videoFromStart', { label: 'video from start' });
-
-    const mark = pane.addFolder({ title: 'Mark' });
-    mark.addBinding(params, 'stroke', { label: 'thickness', min: 2, max: 48, step: 0.5 });
-    mark.addBinding(params, 'corner', { label: 'corners', min: 0, max: 40, step: 0.5 });
-    mark.addBinding(params, 'caps', { label: 'ends', options: { round: 'round', square: 'square', flat: 'butt' } });
-    mark.addBinding(params, 'inset', { label: 'end margin', min: 0, max: 200, step: 1 });
-    mark.addBinding(params, 'crossbar', { label: 'crossbar', min: 60, max: 411, step: 0.5 });
-    mark.addBinding(params, 'gap', { label: 'crossbar gap', min: 20, max: 200, step: 0.5 });
-    mark.addBinding(params, 'columns', { label: 'spread', min: 0.5, max: 1.12, step: 0.005 });
-
-    const layout = pane.addFolder({ title: 'Layout' });
-    layout.addBinding(params, 'fit', { options: { 'edge to edge': 'stretch', proportional: 'contain' } });
-    layout.addBinding(params, 'padding', { min: 0, max: 200, step: 1 });
-    layout.addBinding(params, 'invert', { label: 'invert (A)' });
-    layout.addBinding(params, 'light', { label: 'white (S)' });
-
-    if (glass) {
-      const g = pane.addFolder({ title: 'Glass' });
-      g.addBinding(params, 'bevel', { label: 'bevel (px)', min: 2, max: 120, step: 1 });
-      g.addBinding(params, 'depth', { label: 'thickness (px)', min: 0, max: 240, step: 1 });
-      g.addBinding(params, 'ior', { label: 'refraction index', min: 1, max: 2.2, step: 0.01 });
-      g.addBinding(params, 'dispersion', { min: 0, max: 0.08, step: 0.001 });
-      g.addBinding(params, 'frost', { min: 0, max: 4, step: 0.05 });
-      g.addBinding(params, 'reflect', { label: 'reflections', min: 0, max: 2, step: 0.01 });
-      g.addBinding(params, 'shine', { label: 'light sweep', min: 0, max: 2, step: 0.01 });
-      g.addBinding(params, 'sweep', { label: 'sweep every (s)', min: 2, max: 20, step: 0.5 });
-      g.addBinding(params, 'flow', { label: 'liquid', min: 0, max: 2, step: 0.01 });
-    }
-
-    if (dives) {
-      // No Dive folder: the zoom is gone and its settings with it (2026-12-16).
-      const info = pane.addFolder({ title: 'Info' });
-      info.addBinding(params, 'info', { label: 'rows of text' });
-      info.addBinding(params, 'infoSize', { label: 'row height', min: 0.01, max: 0.08, step: 0.001 });
-      info.addBinding(params, 'infoSide', { label: 'sides (slots)', min: 0, max: 3, step: 0.05 });
-      info.addBinding(params, 'infoGap', { label: 'gap to the mark', min: 0, max: 0.05, step: 0.001 });
-    }
-
-    relist = addPalette(pane, params, () => { paintGround(params); save(); });
-    const grain = pane.addFolder({ title: 'Grain' });
-    grain.addBinding(params, 'grain', { label: 'grain (mark)', min: 0, max: 0.3, step: 0.005 }).on('change', () => paintGround(params));
-    grain.addBinding(params, 'grainGround', { label: 'grain (ground)', min: 0, max: 0.3, step: 0.005 }).on('change', () => paintGround(params));
-
-    const slideshow = pane.addFolder({ title: 'Slideshow' });
-    slideshow.addBinding(params, 'speed', { label: 'ms per image', min: 17, max: 1000, step: 1 });
-    slideshow.addBinding(params, 'paused');
-
-    pane.addButton({ title: 'Export SVG' }).on('click', () => {
-      const svg = buildMark({ ...params, fit: 'contain', padding: 0, invert: false, info: false }, 1100, 942);
-      const a = Object.assign(document.createElement('a'), {
-        href: URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })),
-        download: 'smash-mark.svg',
-      });
-      a.click();
-      URL.revokeObjectURL(a.href);
-    });
-    pane.addButton({ title: 'Copy settings' }).on('click', () => navigator.clipboard?.writeText(JSON.stringify(params, null, 2)));
-
-    pane.on('change', change);
-  }
-
-  document.addEventListener('keydown', async (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey || typing(e)) return;
-    const key = e.key.toLowerCase();
-    if (key === 'h') {
-      if (!pane) await openPane();
-      else pane.hidden = !pane.hidden;
-      remember(!pane.hidden);
-    }
-    if (key === 'a' || key === 's') {
-      if (key === 'a') params.invert = !params.invert;
-      if (key === 's') params.light = !params.light;
-      pane?.refresh();
-      drawMark();
-      save();
-    }
-    if (key === 'd' || key === 'c') {
-      if (key === 'd') params.whiteAccent = !params.whiteAccent;
-      if (key === 'c') stepPalette(params, e.shiftKey ? -1 : 1);
-      pane?.refresh();
-      paintGround(params);
-      save();
-    }
-  });
 }
 
 // An offering's cards: a card's film plays while the pointer is on it, and
@@ -1412,19 +1119,9 @@ if (own) {
 }
 
 // The other pages. An offering's opens on its picture seen through the mark,
-// drawn to the picture's size and to the viewer's own settings, as on the
-// landing; and the tweak panel (H) is here too, with what applies here: the
-// page's background, and the mark where there is one. Settings are shared
-// with the landing's ('smash-mark'), only what differs from the defaults kept.
+// drawn to the picture's size, as on the landing.
 if (!stage) {
-  const STORE = 'smash-mark';
-  const BASE = { ...MARK_DEFAULTS, ...DIVE_DEFAULTS, ...GROUND_DEFAULTS };
-  const params = { ...BASE, ...stored(STORE) };
-  const save = () => {
-    const changed = Object.fromEntries(Object.entries(params).filter(([k, v]) => v !== BASE[k]));
-    try { localStorage.setItem(STORE, JSON.stringify(changed)); } catch {}
-  };
-  colourState = { params, save };
+  const params = { ...MARK_DEFAULTS, ...DIVE_DEFAULTS, ...GROUND_DEFAULTS };
   const marked = document.querySelector('[data-mark]');
   const drawOne = (el) => {
     el.style.webkitMaskImage = el.style.maskImage = toDataUrl(buildMark({ ...params, info: false }, el.clientWidth, el.clientHeight));
@@ -1512,63 +1209,7 @@ if (!stage) {
     addEventListener('resize', soon);
     soon();
   }
-
-  let pane = null;
-  const openPane = async () => {
-    const { Pane } = await import('https://cdn.jsdelivr.net/npm/tweakpane@4.0.5/dist/tweakpane.min.js');
-    pane = new Pane({ title: 'SMASH' });
-    pane.element.parentElement.classList.add('tweak');
-    let relist = () => {};
-    pane.addButton({ title: 'Reset all settings' }).on('click', () => {
-      try { localStorage.removeItem(STORE); } catch {}
-      Object.assign(params, BASE);
-      relist();
-      pane.refresh();
-      paintGround(params);
-      draw();
-      tester?.then((t) => t?.reset());
-    });
-    relist = addPalette(pane, params, () => { paintGround(params); save(); });
-    const grain = pane.addFolder({ title: 'Grain' });
-    grain.addBinding(params, 'grain', { label: 'grain (mark)', min: 0, max: 0.3, step: 0.005 });
-    grain.addBinding(params, 'grainGround', { label: 'grain (ground)', min: 0, max: 0.3, step: 0.005 });
-    if (marked) {
-      const mark = pane.addFolder({ title: 'Mark' });
-      mark.addBinding(params, 'stroke', { label: 'thickness', min: 2, max: 48, step: 0.5 });
-      mark.addBinding(params, 'corner', { label: 'corners', min: 0, max: 40, step: 0.5 });
-      mark.addBinding(params, 'caps', { label: 'ends', options: { round: 'round', square: 'square', flat: 'butt' } });
-      mark.addBinding(params, 'inset', { label: 'end margin', min: 0, max: 200, step: 1 });
-      mark.addBinding(params, 'crossbar', { label: 'crossbar', min: 60, max: 411, step: 0.5 });
-      mark.addBinding(params, 'gap', { label: 'crossbar gap', min: 20, max: 200, step: 0.5 });
-      mark.addBinding(params, 'columns', { label: 'spread', min: 0.5, max: 1.12, step: 0.005 });
-      mark.addBinding(params, 'invert', { label: 'invert' });
-    }
-    pane.on('change', () => { paintGround(params); draw(); save(); });
-  };
-  if (paneWasOpen()) openPane();
-  document.addEventListener('keydown', async (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey || typing(e)) return;
-    const key = e.key.toLowerCase();
-    // (v3's labyrinth walks on WASD.)
-    if ((key === 'd' || key === 'c') && !document.body.classList.contains('maze-page')) {
-      if (key === 'd') params.whiteAccent = !params.whiteAccent;
-      if (key === 'c') stepPalette(params, e.shiftKey ? -1 : 1);
-      pane?.refresh();
-      paintGround(params);
-      save();
-    }
-    if (key !== 'h') return;
-    if (!pane) await openPane();
-    else pane.hidden = !pane.hidden;
-    remember(!pane.hidden);
-  });
 }
-
-document.addEventListener('keydown', (e) => {
-  if (e.key.toLowerCase() === 'g' && !e.metaKey && !e.ctrlKey && !typing(e)) {
-    document.body.classList.toggle('show-grid');
-  }
-});
 
 // Back to top, without leaving #top in the address. On the landing it flies
 // back out through the mark.
@@ -1581,11 +1222,4 @@ document.addEventListener('click', (e) => {
 // How we work: the light round the infinity sign, one step at a time (method.js).
 if (document.querySelector('.method-loop')) {
   import(`./method.js${build}`).then((m) => m.startMethod()).catch((e) => console.error('[method]', e));
-}
-
-// The colour tester, now that the page's colours are read (above).
-if (COLOURS_ON && colourState) {
-  import(`./colours.js${build}`)
-    .then((m) => m.start({ ...colourState, paint: paintGround, palettes: () => paletteList(colourState.params), usePalette, defaults: GROUND_DEFAULTS }))
-    .catch((e) => console.error('[colour tester]', e));
 }
