@@ -16,9 +16,10 @@
 // up off the mark at rest, the film playing in it, and scrolling on dives
 // again, without end. An offering's page runs on into the next offering's in
 // the same way, and a project's into the next project (below).
-// (v2's glass stays a single screen.) The dive is off by default since
-// 2026-12-16 (DIVE_DEFAULTS.dive): the mark scrolls away as the top of a
-// plain page; ?dive=1 brings it back.
+// (v2's glass stays a single screen.) Since 2026-12-16 the landing has no
+// dive for anyone (DIVE_DEFAULTS.dive): the mark scrolls away as the top of a
+// plain page, and no switch on the site brings the zoom back (Jonas: "we
+// dont want any switches on the site"); its code stays for now.
 //
 // Keys on the landing page: H opens the tweak panel (the mark is drawn from
 // parameters, see mark.js), A inverts the mask, S swaps black for white.
@@ -86,8 +87,8 @@ const DIVE_DEFAULTS = {
   auto: false, // the pictures change by themselves (the tempo below); off, still at rest, a project's hero picked at random as the page opens (landing.njk), and the scroll cuts through the others as it dives in (scrub) (Jonas, 2026-12-06)
   film: false, // the reel (cut from the project films) behind the mark at all; off, the fast cut of every picture runs all the way
   videoFromStart: true, // with the film on: play it behind the mark from the start instead of the opening slideshow
-  aperture: false, // on: the opening of /next/ in the dive's place (below), the mark on the grid, opened, not flown into
-  dive: false, // off: no zoom, the mark is the top of a plain page and scrolls away with it, and past the studio it comes up again and the page starts over (the default since Jonas, 2026-12-16; ?dive=1 or H brings the zoom back)
+  aperture: false, // on: the opening of /next/ in the dive's place (below), the mark on the grid, opened, not flown into; no switch on the site since 2026-12-16
+  dive: false, // off: no zoom, the mark is the top of a plain page and scrolls away with it, and past the studio it comes up again and the page starts over (for everyone since 2026-12-16, with no switch on the site)
   length: 2, // screens of scrolling from the mark to the pictures
   overlap: 0, // screens the page is already scrolling before the dive is through
   reel: 0.15, // how far into the dive (of its scroll) the reel takes over from the cut
@@ -206,6 +207,8 @@ function stored(key) {
       else delete s.ground;
       delete s.ownGround;
     }
+    // The landing's variants are no longer the viewer's to switch (2026-12-16).
+    delete s.dive; delete s.aperture; delete s.fade;
     return s;
   } catch { return {}; }
 }
@@ -220,17 +223,6 @@ function stored(key) {
   }
 }
 paintGround(stored('smash-mark'));
-// ?dive=1: the landing with the dive (off by default, DIVE_DEFAULTS.dive),
-// kept in this browser; ?dive=0 goes back.
-{
-  const q = new URLSearchParams(location.search).get('dive');
-  if (q === '0' || q === '1') {
-    const s = stored('smash-mark');
-    if (q === '1') s.dive = true; else delete s.dive;
-    delete s.fade; // the fades tried on 2026-12-16, now settled
-    try { localStorage.setItem('smash-mark', JSON.stringify(s)); } catch {}
-  }
-}
 
 // The Palette folder, in both panels: a palette picked from the list sets the
 // three colours, and changing one of them makes them the viewer's own
@@ -1133,15 +1125,7 @@ if (stage && framesEl) {
     }
 
     if (dives) {
-      const d = pane.addFolder({ title: 'Dive' });
-      d.addBinding(params, 'dive', { label: 'dive (off: plain scroll)' }).on('change', fit);
-      if (!glass) d.addBinding(params, 'aperture', { label: 'aperture (/next/)' });
-      d.addBinding(params, 'length', { label: 'scroll (screens)', min: 0.5, max: 6, step: 0.1 });
-      d.addBinding(params, 'reel', { label: 'film starts at', min: 0, max: 0.95, step: 0.01 });
-      if (!glass) d.addBinding(params, 'vignette', { min: 0, max: 1, step: 0.01 });
-      d.addBinding(params, 'overlap', { label: 'page moves before end', min: 0, max: 2, step: 0.05 }).on('change', track);
-      d.addBinding(params, 'parallax', { label: 'pictures grow', min: 1, max: 1.6, step: 0.01 });
-      d.addBinding(params, 'land', { label: 'land on a project' });
+      // No Dive folder: the zoom is gone and its settings with it (2026-12-16).
       const info = pane.addFolder({ title: 'Info' });
       info.addBinding(params, 'info', { label: 'rows of text' });
       info.addBinding(params, 'infoSize', { label: 'row height', min: 0.01, max: 0.08, step: 0.001 });

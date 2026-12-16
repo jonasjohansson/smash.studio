@@ -226,7 +226,7 @@ body::after {
    off the mark at rest, and a screen on, the page is back at its top. */
 .loop-tail { display: none; }
 .home.can-dive .loop-tail { display: block; height: 200svh; }
-/* Without the dive (main.js, the default; ?dive=1 or H for the zoom): a plain page. The mark is its
+/* Without the dive (main.js, for everyone, no switch): a plain page. The mark is its
    first screen and scrolls away with it, the studio straight under it on its
    own ground, and past the studio the mark comes up again (main.js sets its
    top there) and the page starts over (Jonas, 2026-12-15; the default since 2026-12-16). */
